@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { canReadPhotos } from '../compat'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Zap, ZapOff, Apple, ScanBarcode, Tag, Images, Check, X, Camera, CameraOff, Loader2, ArrowRight, RotateCcw, ScanSearch, Search, ChevronDown } from 'lucide-react'
 import { useApp, useToast, todayKey } from '../store/AppStore'
@@ -389,7 +390,13 @@ export default function Scan() {
         </Message>
       )}
 
-      {phase === 'failed' && (
+      {phase === 'failed' && !canReadPhotos && mode !== 'barcode' && (
+        <Message icon={<ScanSearch size={22} />} title="This device is too old for that" text={note ? 'It can’t check photos by itself, and the online check isn’t available right now. Try again later, or search for the food.' : mode === 'food' && onlineOffered ? 'It can’t check photos by itself. Whole plate, which checks online, barcodes and search all work.' : 'It can’t read photos by itself. Barcodes and search still work.'}>
+          <button className="btn btn-light grow" onClick={() => nav('/add')}>Search</button>
+          {mode === 'food' && onlineOffered && <button className="btn btn-primary grow" onClick={() => { retake(); if (!online) setChoosing(true) }}>{online ? 'Retake' : 'Whole plate'}</button>}
+        </Message>
+      )}
+      {phase === 'failed' && (canReadPhotos || mode === 'barcode') && (
         <Message icon={<ScanSearch size={22} />} title="That didn’t work" text="The photo couldn’t be read. Try another one, or search for the food.">
           <button className="btn btn-light grow" onClick={() => nav('/add')}>Search</button>
           <button className="btn btn-primary grow" onClick={retake}><RotateCcw size={17} /> Retake</button>

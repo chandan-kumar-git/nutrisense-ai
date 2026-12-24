@@ -3,6 +3,7 @@ import { computeTargets, sumEntries, averageTotals, gapAnalysis, dailyScore } fr
 import { seedHistory, seedWater, seedWeights, dateKey, addDays } from '../data/history'
 import { FOOD_BY_ID, registerCustomFoods } from '../data/foods'
 import { initial, migrate } from './backup'
+import { remindersSupported, restoreReminders } from '../services/reminders'
 
 const STORAGE_KEY = 'nutrisense.v1' // the first name; changing it would lose people's diaries
 
@@ -112,6 +113,24 @@ export function AppProvider({ children }) {
       /* storage unavailable: app still works in memory */
     }
   }, [state])
+
+  useEffect(() => {
+    if (!remindersSupported() || !state.settings.reminders) return
+    restoreReminders().then((on) => on || dispatch({ type: 'SET_SETTINGS', patch: { reminders: false } })).catch(() => {})
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A tablet can keep the app open for days: move on to the new day when it is looked at again.
+  useEffect(() => {
+    let today = dateKey(new Date())
+    const onLook = () => {
+      const now = dateKey(new Date())
+      if (document.hidden || now === today) return
+      setSelectedDate((d) => (d === today ? now : d))
+      today = now
+    }
+    document.addEventListener('visibilitychange', onLook)
+    return () => document.removeEventListener('visibilitychange', onLook)
+  }, [])
 
   const showToast = useCallback((text, icon = 'check') => {
     clearTimeout(timer.current)

@@ -1,6 +1,7 @@
 import { FOODS, FOOD_BY_ID } from '../data/foods'
 import { MEALS, MEAL_BY_ID } from '../data/meals'
 import { fitsDiet, sumItems, NUTRIENT_BY_KEY, pct, lc } from './nutrition'
+import { dateKey } from '../data/history'
 
 export function rng(seed) {
   let s = (seed >>> 0) || 1
@@ -146,7 +147,7 @@ export function generatePlan(profile, targets, gaps, seed = Date.now(), days = 7
       if (recent.length > 9) recent.shift()
       slots[slot] = { mealId: choice.id, scale: scaleFor(choice, budget) }
     }
-    out.push({ date: date.toISOString().slice(0, 10), slots })
+    out.push({ date: dateKey(date), slots })
   }
   return { seed, createdAt: Date.now(), days: out }
 }

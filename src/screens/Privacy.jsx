@@ -9,6 +9,7 @@ import { readBackup } from '../store/backup'
 import { POLICY, CONTACT_URL } from '../data/policy'
 import { SUPPORT_EMAIL } from '../data/app'
 import { usesOnline } from '../services/plate'
+import { dateKey } from '../data/history'
 
 export function PolicyText() {
   return (
@@ -80,7 +81,7 @@ export default function Privacy() {
   const c = state.consent || {}
 
   function exportData() {
-    saveText(`zaykly-data-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ exportedAt: new Date().toISOString(), ...state }, null, 2), 'application/json')
+    saveText(`zaykly-data-${dateKey(new Date())}.json`, JSON.stringify({ exportedAt: new Date().toISOString(), ...state }, null, 2), 'application/json')
     showToast('Your data was exported')
   }
 

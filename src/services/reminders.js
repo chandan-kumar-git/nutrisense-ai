@@ -24,6 +24,14 @@ export async function enableReminders() {
   return (await LocalNotifications.getPending()).notifications.length >= MEALS.length
 }
 
+// Android drops an app's alarms when the app is force-stopped, so they are set again at every start.
+// -> false when notifications were switched off in the device settings
+export async function restoreReminders() {
+  const { LocalNotifications } = await import('@capacitor/local-notifications')
+  if ((await LocalNotifications.checkPermissions()).display !== 'granted') return false
+  return enableReminders()
+}
+
 export async function disableReminders() {
   if (!remindersSupported()) return
   const { LocalNotifications } = await import('@capacitor/local-notifications')

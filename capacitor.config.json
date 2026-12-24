@@ -4,5 +4,11 @@
   "webDir": "dist",
   "android": {
     "backgroundColor": "#f3f4f0"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_zaykly",
+      "iconColor": "#4F9A2A"
+    }
   }
 }

@@ -32,7 +32,7 @@ export default function Onboarding() {
 
   if (step === 0) {
     return (
-      <div className="screen no-nav" style={{ justifyContent: 'space-between', position: 'relative' }}>
+      <div className="screen no-nav welcome" style={{ justifyContent: 'space-between', position: 'relative' }}>
         <div className="welcome-photo">
           <img src={foodPhoto('masala_dosa')} alt="Masala dosa with chutney and sambar" />
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,.35))' }} />

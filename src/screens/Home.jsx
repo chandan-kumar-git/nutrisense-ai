@@ -57,7 +57,7 @@ export default function Home() {
       const d = addDays(sunday, i)
       return { d, key: dateKey(d), label: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i], num: d.getDate(), future: dateKey(d) > todayKey() }
     })
-  }, [weekOffset])
+  }, [weekOffset, todayKey()])
   const monthLabel = week[3].d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
 
   const slot = isToday ? slotForNow() : 'lunch'
