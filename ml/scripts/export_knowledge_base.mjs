@@ -8,12 +8,12 @@ import { pathToFileURL } from 'node:url'
 const out = path.resolve('ml/data/knowledge_base')
 const tmp = path.join(out, '.kb.mjs')
 await build({
-  stdin: { contents: "export { FOODS } from './src/data/foods.js'; export { MEALS, SCAN_SCENARIOS } from './src/data/meals.js'", resolveDir: process.cwd() },
+  stdin: { contents: "export { FOODS } from './src/data/foods.js'; export { MEALS } from './src/data/meals.js'; export { DISHES } from './src/data/dishes.js'", resolveDir: process.cwd() },
   bundle: true, platform: 'node', format: 'esm', outfile: tmp, logLevel: 'error',
 })
-const { FOODS, MEALS, SCAN_SCENARIOS } = await import(pathToFileURL(tmp).href)
+const { FOODS, MEALS, DISHES } = await import(pathToFileURL(tmp).href)
 fs.rmSync(tmp)
 fs.writeFileSync(path.join(out, 'foods.json'), JSON.stringify(FOODS, null, 1))
 fs.writeFileSync(path.join(out, 'meals.json'), JSON.stringify(MEALS, null, 1))
-fs.writeFileSync(path.join(out, 'scan_classes.json'), JSON.stringify(SCAN_SCENARIOS.map((s) => s.mealId), null, 1))
-console.log(`exported ${FOODS.length} foods, ${MEALS.length} meals, ${SCAN_SCENARIOS.length} scan classes`)
+fs.writeFileSync(path.join(out, 'scan_classes.json'), JSON.stringify(Object.keys(DISHES), null, 1))
+console.log(`exported ${FOODS.length} foods, ${MEALS.length} meals, ${Object.keys(DISHES).length} dishes the photo model can name`)

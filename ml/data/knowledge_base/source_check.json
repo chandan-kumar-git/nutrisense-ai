@@ -1,0 +1,763 @@
+{
+ "summary": {
+  "foods_in_app": 125,
+  "taken_from_indb": 9,
+  "compared": 39,
+  "median_abs_kcal_diff_pct": 19,
+  "within_25_pct": 22,
+  "over_50_pct": [
+   "boiled_eggs",
+   "lassi",
+   "palak_dal",
+   "palak_paneer",
+   "paneer_butter_masala",
+   "paneer_tikka",
+   "butter_chicken",
+   "pav_bhaji",
+   "kheer"
+  ]
+ },
+ "foods": [
+  {
+   "id": "poha",
+   "indb": "BFP045",
+   "indb_name": "Vegetable poha",
+   "grams": 150,
+   "app": {
+    "kcal": 270,
+    "protein": 5,
+    "carbs": 46,
+    "fat": 8
+   },
+   "indb_values": {
+    "kcal": 270.8,
+    "protein": 7.3,
+    "carbs": 32.3,
+    "fat": 12.1
+   },
+   "kcal_diff_pct": 0
+  },
+  {
+   "id": "upma",
+   "indb": "BFP043",
+   "indb_name": "Vegetable upma",
+   "grams": 180,
+   "app": {
+    "kcal": 290,
+    "protein": 7,
+    "carbs": 42,
+    "fat": 10
+   },
+   "indb_values": {
+    "kcal": 263.6,
+    "protein": 8.5,
+    "carbs": 29.6,
+    "fat": 11.9
+   },
+   "kcal_diff_pct": 10
+  },
+  {
+   "id": "idli",
+   "indb": "ASC144",
+   "indb_name": "Idli",
+   "grams": 150,
+   "app": {
+    "kcal": 210,
+    "protein": 7,
+    "carbs": 42,
+    "fat": 1
+   },
+   "indb_values": {
+    "kcal": 206.3,
+    "protein": 7.0,
+    "carbs": 42.3,
+    "fat": 0.5
+   },
+   "kcal_diff_pct": 2
+  },
+  {
+   "id": "masala_dosa",
+   "indb": "ASC146",
+   "indb_name": "Masala dosa",
+   "grams": 200,
+   "app": {
+    "kcal": 380,
+    "protein": 8,
+    "carbs": 55,
+    "fat": 14
+   },
+   "indb_values": {
+    "kcal": 329.2,
+    "protein": 6.6,
+    "carbs": 39.1,
+    "fat": 15.7
+   },
+   "kcal_diff_pct": 15
+  },
+  {
+   "id": "sambar",
+   "indb": "ASC167",
+   "indb_name": "Sambar",
+   "grams": 150,
+   "app": {
+    "kcal": 130,
+    "protein": 6,
+    "carbs": 18,
+    "fat": 4
+   },
+   "indb_values": {
+    "kcal": 145.4,
+    "protein": 5.0,
+    "carbs": 15.9,
+    "fat": 6.6
+   },
+   "kcal_diff_pct": -11
+  },
+  {
+   "id": "coconut_chutney",
+   "indb": "ASC386",
+   "indb_name": "Coconut chutney (Nariyal ki chutney)",
+   "grams": 40,
+   "app": {
+    "kcal": 100,
+    "protein": 1.5,
+    "carbs": 4,
+    "fat": 9
+   },
+   "indb_values": {
+    "kcal": 106.4,
+    "protein": 1.4,
+    "carbs": 3.3,
+    "fat": 10.0
+   },
+   "kcal_diff_pct": -6
+  },
+  {
+   "id": "aloo_paratha",
+   "indb": "ASC098",
+   "indb_name": "Potato parantha/paratha (Aloo ka parantha/paratha)",
+   "grams": 120,
+   "app": {
+    "kcal": 300,
+    "protein": 6,
+    "carbs": 40,
+    "fat": 13
+   },
+   "indb_values": {
+    "kcal": 246.1,
+    "protein": 4.4,
+    "carbs": 28.7,
+    "fat": 12.3
+   },
+   "kcal_diff_pct": 22
+  },
+  {
+   "id": "paneer_paratha",
+   "indb": "ASC105",
+   "indb_name": "Paneer parantha/paratha",
+   "grams": 130,
+   "app": {
+    "kcal": 330,
+    "protein": 12,
+    "carbs": 36,
+    "fat": 15
+   },
+   "indb_values": {
+    "kcal": 341.9,
+    "protein": 10.4,
+    "carbs": 31.6,
+    "fat": 19.0
+   },
+   "kcal_diff_pct": -3
+  },
+  {
+   "id": "besan_chilla",
+   "indb": "OSR100",
+   "indb_name": "Gram flour chilla/cheela (Besan chilla/cheela)",
+   "grams": 140,
+   "app": {
+    "kcal": 260,
+    "protein": 13,
+    "carbs": 28,
+    "fat": 10
+   },
+   "indb_values": {
+    "kcal": 190.3,
+    "protein": 10.9,
+    "carbs": 29.4,
+    "fat": 4.0
+   },
+   "kcal_diff_pct": 37
+  },
+  {
+   "id": "boiled_eggs",
+   "indb": "ASC056",
+   "indb_name": "Boiled egg (Ubla anda)",
+   "grams": 100,
+   "app": {
+    "kcal": 155,
+    "protein": 13,
+    "carbs": 1,
+    "fat": 11
+   },
+   "indb_values": {
+    "kcal": 45.4,
+    "protein": 4.4,
+    "carbs": 0.1,
+    "fat": 3.0
+   },
+   "kcal_diff_pct": 242
+  },
+  {
+   "id": "egg_bhurji",
+   "indb": "ASC059",
+   "indb_name": "Scrambled egg (Ande ki bhurji)",
+   "grams": 130,
+   "app": {
+    "kcal": 230,
+    "protein": 14,
+    "carbs": 5,
+    "fat": 17
+   },
+   "indb_values": {
+    "kcal": 202.8,
+    "protein": 13.4,
+    "carbs": 1.8,
+    "fat": 15.9
+   },
+   "kcal_diff_pct": 13
+  },
+  {
+   "id": "cereal",
+   "indb": "ASC051",
+   "indb_name": "Cornflakes with milk",
+   "grams": 250,
+   "app": {
+    "kcal": 260,
+    "protein": 10,
+    "carbs": 44,
+    "fat": 5
+   },
+   "indb_values": {
+    "kcal": 293.3,
+    "protein": 9.0,
+    "carbs": 37.4,
+    "fat": 12.8
+   },
+   "kcal_diff_pct": -11
+  },
+  {
+   "id": "methi_thepla",
+   "indb": "OSR104",
+   "indb_name": "Methi thepla",
+   "grams": 100,
+   "app": {
+    "kcal": 260,
+    "protein": 7,
+    "carbs": 34,
+    "fat": 11
+   },
+   "indb_values": {
+    "kcal": 346.2,
+    "protein": 9.0,
+    "carbs": 41.3,
+    "fat": 15.9
+   },
+   "kcal_diff_pct": -25
+  },
+  {
+   "id": "dalia",
+   "indb": "ASC486",
+   "indb_name": "Sweet wheat porridge (Sweet dalia)",
+   "grams": 200,
+   "app": {
+    "kcal": 230,
+    "protein": 8,
+    "carbs": 40,
+    "fat": 4
+   },
+   "indb_values": {
+    "kcal": 281.3,
+    "protein": 10.2,
+    "carbs": 47.5,
+    "fat": 5.6
+   },
+   "kcal_diff_pct": -18
+  },
+  {
+   "id": "lassi",
+   "indb": "ASC021",
+   "indb_name": "Sweet Lassi (Meethi lassi)",
+   "grams": 250,
+   "app": {
+    "kcal": 220,
+    "protein": 7,
+    "carbs": 34,
+    "fat": 6
+   },
+   "indb_values": {
+    "kcal": 89.2,
+    "protein": 3.2,
+    "carbs": 16.3,
+    "fat": 1.7
+   },
+   "kcal_diff_pct": 147
+  },
+  {
+   "id": "palak_dal",
+   "indb": "BFP172",
+   "indb_name": "Arhar with spinach (Arhar dal aur palak)",
+   "grams": 180,
+   "app": {
+    "kcal": 210,
+    "protein": 12,
+    "carbs": 26,
+    "fat": 6
+   },
+   "indb_values": {
+    "kcal": 95.1,
+    "protein": 3.7,
+    "carbs": 8.6,
+    "fat": 5.0
+   },
+   "kcal_diff_pct": 121
+  },
+  {
+   "id": "palak_paneer",
+   "indb": "ASC215",
+   "indb_name": "Spinach paneer (Palak paneer)",
+   "grams": 180,
+   "app": {
+    "kcal": 290,
+    "protein": 14,
+    "carbs": 10,
+    "fat": 22
+   },
+   "indb_values": {
+    "kcal": 139.8,
+    "protein": 7.3,
+    "carbs": 8.0,
+    "fat": 8.6
+   },
+   "kcal_diff_pct": 107
+  },
+  {
+   "id": "paneer_butter_masala",
+   "indb": "ASC222",
+   "indb_name": "Paneer in butter sauce",
+   "grams": 180,
+   "app": {
+    "kcal": 420,
+    "protein": 16,
+    "carbs": 14,
+    "fat": 33
+   },
+   "indb_values": {
+    "kcal": 262.1,
+    "protein": 12.6,
+    "carbs": 17.5,
+    "fat": 15.9
+   },
+   "kcal_diff_pct": 60
+  },
+  {
+   "id": "paneer_tikka",
+   "indb": "ASC381",
+   "indb_name": "Paneer shaslik/tikka",
+   "grams": 150,
+   "app": {
+    "kcal": 300,
+    "protein": 20,
+    "carbs": 8,
+    "fat": 21
+   },
+   "indb_values": {
+    "kcal": 140.8,
+    "protein": 7.7,
+    "carbs": 12.0,
+    "fat": 6.7
+   },
+   "kcal_diff_pct": 113
+  },
+  {
+   "id": "baingan_bharta",
+   "indb": "ASC177",
+   "indb_name": "Brinjal bhartha (Baingan ka bhartha)",
+   "grams": 150,
+   "app": {
+    "kcal": 140,
+    "protein": 3,
+    "carbs": 13,
+    "fat": 9
+   },
+   "indb_values": {
+    "kcal": 97.7,
+    "protein": 2.1,
+    "carbs": 6.6,
+    "fat": 6.7
+   },
+   "kcal_diff_pct": 43
+  },
+  {
+   "id": "sarson_saag",
+   "indb": "ASC217",
+   "indb_name": "Sarson ka saag",
+   "grams": 180,
+   "app": {
+    "kcal": 200,
+    "protein": 6,
+    "carbs": 12,
+    "fat": 14
+   },
+   "indb_values": {
+    "kcal": 158.1,
+    "protein": 5.4,
+    "carbs": 9.6,
+    "fat": 10.5
+   },
+   "kcal_diff_pct": 26
+  },
+  {
+   "id": "khichdi",
+   "indb": "ASC487",
+   "indb_name": "Vegetable khichdi/khichri",
+   "grams": 250,
+   "app": {
+    "kcal": 290,
+    "protein": 11,
+    "carbs": 48,
+    "fat": 6
+   },
+   "indb_values": {
+    "kcal": 357.9,
+    "protein": 14.0,
+    "carbs": 48.9,
+    "fat": 11.3
+   },
+   "kcal_diff_pct": -19
+  },
+  {
+   "id": "veg_biryani",
+   "indb": "ASC123",
+   "indb_name": "Vegetable biryani/biriyani",
+   "grams": 300,
+   "app": {
+    "kcal": 440,
+    "protein": 10,
+    "carbs": 70,
+    "fat": 13
+   },
+   "indb_values": {
+    "kcal": 523.8,
+    "protein": 9.5,
+    "carbs": 55.7,
+    "fat": 28.5
+   },
+   "kcal_diff_pct": -16
+  },
+  {
+   "id": "veg_pulao",
+   "indb": "ASC114",
+   "indb_name": "Plain pulao",
+   "grams": 200,
+   "app": {
+    "kcal": 280,
+    "protein": 6,
+    "carbs": 46,
+    "fat": 8
+   },
+   "indb_values": {
+    "kcal": 280.4,
+    "protein": 4.7,
+    "carbs": 43.6,
+    "fat": 9.2
+   },
+   "kcal_diff_pct": 0
+  },
+  {
+   "id": "roti",
+   "indb": "ASC096",
+   "indb_name": "Chapati/Roti",
+   "grams": 40,
+   "app": {
+    "kcal": 120,
+    "protein": 3.5,
+    "carbs": 20,
+    "fat": 3
+   },
+   "indb_values": {
+    "kcal": 80.9,
+    "protein": 2.4,
+    "carbs": 14.3,
+    "fat": 1.4
+   },
+   "kcal_diff_pct": 48
+  },
+  {
+   "id": "makki_roti",
+   "indb": "ASC150",
+   "indb_name": "Makki ki roti",
+   "grams": 60,
+   "app": {
+    "kcal": 160,
+    "protein": 3.5,
+    "carbs": 28,
+    "fat": 4
+   },
+   "indb_values": {
+    "kcal": 158.4,
+    "protein": 2.1,
+    "carbs": 14.5,
+    "fat": 10.1
+   },
+   "kcal_diff_pct": 1
+  },
+  {
+   "id": "egg_curry",
+   "indb": "BFP240",
+   "indb_name": "Egg curry (Anda curry)",
+   "grams": 200,
+   "app": {
+    "kcal": 280,
+    "protein": 15,
+    "carbs": 10,
+    "fat": 20
+   },
+   "indb_values": {
+    "kcal": 235.0,
+    "protein": 10.8,
+    "carbs": 8.1,
+    "fat": 17.6
+   },
+   "kcal_diff_pct": 19
+  },
+  {
+   "id": "chicken_curry",
+   "indb": "ASC240",
+   "indb_name": "Chicken curry",
+   "grams": 200,
+   "app": {
+    "kcal": 330,
+    "protein": 30,
+    "carbs": 8,
+    "fat": 19
+   },
+   "indb_values": {
+    "kcal": 258.4,
+    "protein": 23.6,
+    "carbs": 6.8,
+    "fat": 15.1
+   },
+   "kcal_diff_pct": 28
+  },
+  {
+   "id": "butter_chicken",
+   "indb": "ASC242",
+   "indb_name": "Butter chicken",
+   "grams": 200,
+   "app": {
+    "kcal": 440,
+    "protein": 30,
+    "carbs": 10,
+    "fat": 30
+   },
+   "indb_values": {
+    "kcal": 274.0,
+    "protein": 21.8,
+    "carbs": 7.5,
+    "fat": 17.4
+   },
+   "kcal_diff_pct": 61
+  },
+  {
+   "id": "tandoori_chicken",
+   "indb": "ASC241",
+   "indb_name": "Tandoori chicken",
+   "grams": 200,
+   "app": {
+    "kcal": 300,
+    "protein": 40,
+    "carbs": 6,
+    "fat": 12
+   },
+   "indb_values": {
+    "kcal": 290.4,
+    "protein": 32.5,
+    "carbs": 4.7,
+    "fat": 15.9
+   },
+   "kcal_diff_pct": 3
+  },
+  {
+   "id": "mutton_curry",
+   "indb": "ASC234",
+   "indb_name": "Mutton do piaza",
+   "grams": 200,
+   "app": {
+    "kcal": 400,
+    "protein": 32,
+    "carbs": 6,
+    "fat": 27
+   },
+   "indb_values": {
+    "kcal": 366.6,
+    "protein": 18.8,
+    "carbs": 8.3,
+    "fat": 28.8
+   },
+   "kcal_diff_pct": 9
+  },
+  {
+   "id": "prawn_curry",
+   "indb": "BFP230",
+   "indb_name": "Prawn curry (with coconut) (Jhinga curry)",
+   "grams": 200,
+   "app": {
+    "kcal": 250,
+    "protein": 24,
+    "carbs": 8,
+    "fat": 13
+   },
+   "indb_values": {
+    "kcal": 219.1,
+    "protein": 17.1,
+    "carbs": 6.2,
+    "fat": 13.9
+   },
+   "kcal_diff_pct": 14
+  },
+  {
+   "id": "egg_sandwich",
+   "indb": "ASC024",
+   "indb_name": "Egg sandwich (Ande ka sandwich)",
+   "grams": 160,
+   "app": {
+    "kcal": 340,
+    "protein": 17,
+    "carbs": 32,
+    "fat": 15
+   },
+   "indb_values": {
+    "kcal": 457.5,
+    "protein": 13.9,
+    "carbs": 46.7,
+    "fat": 25.3
+   },
+   "kcal_diff_pct": -26
+  },
+  {
+   "id": "veg_sandwich",
+   "indb": "BFP456",
+   "indb_name": "Tomato sandwich (grilled)",
+   "grams": 170,
+   "app": {
+    "kcal": 300,
+    "protein": 9,
+    "carbs": 40,
+    "fat": 11
+   },
+   "indb_values": {
+    "kcal": 322.9,
+    "protein": 10.6,
+    "carbs": 36.2,
+    "fat": 16.0
+   },
+   "kcal_diff_pct": -7
+  },
+  {
+   "id": "dhokla",
+   "indb": "BFP440",
+   "indb_name": "Instant dhokla",
+   "grams": 120,
+   "app": {
+    "kcal": 160,
+    "protein": 6,
+    "carbs": 26,
+    "fat": 4
+   },
+   "indb_values": {
+    "kcal": 248.5,
+    "protein": 9.2,
+    "carbs": 28.9,
+    "fat": 11.2
+   },
+   "kcal_diff_pct": -36
+  },
+  {
+   "id": "pav_bhaji",
+   "indb": "OSR112",
+   "indb_name": "Pav bhaji",
+   "grams": 300,
+   "app": {
+    "kcal": 480,
+    "protein": 11,
+    "carbs": 62,
+    "fat": 21
+   },
+   "indb_values": {
+    "kcal": 289.6,
+    "protein": 8.0,
+    "carbs": 36.0,
+    "fat": 13.0
+   },
+   "kcal_diff_pct": 66
+  },
+  {
+   "id": "pizza",
+   "indb": "ASC376",
+   "indb_name": "Cheese pizza",
+   "grams": 220,
+   "app": {
+    "kcal": 540,
+    "protein": 22,
+    "carbs": 66,
+    "fat": 20
+   },
+   "indb_values": {
+    "kcal": 548.9,
+    "protein": 12.7,
+    "carbs": 67.4,
+    "fat": 27.4
+   },
+   "kcal_diff_pct": -2
+  },
+  {
+   "id": "fried_rice",
+   "indb": "ASC129",
+   "indb_name": "Chinese fried rice",
+   "grams": 250,
+   "app": {
+    "kcal": 390,
+    "protein": 8,
+    "carbs": 62,
+    "fat": 12
+   },
+   "indb_values": {
+    "kcal": 301.5,
+    "protein": 10.1,
+    "carbs": 33.5,
+    "fat": 13.6
+   },
+   "kcal_diff_pct": 29
+  },
+  {
+   "id": "kheer",
+   "indb": "ASC282",
+   "indb_name": "Rice kheer (Chawal ki kheer)",
+   "grams": 150,
+   "app": {
+    "kcal": 250,
+    "protein": 7,
+    "carbs": 38,
+    "fat": 8
+   },
+   "indb_values": {
+    "kcal": 112.5,
+    "protein": 3.4,
+    "carbs": 15.1,
+    "fat": 4.5
+   },
+   "kcal_diff_pct": 122
+  }
+ ]
+}

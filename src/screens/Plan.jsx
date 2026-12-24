@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, RefreshCw, Check, ShoppingCart, Download, Sparkles, Loader2, Shuffle, Flame, Clock, ArrowRight } from 'lucide-react'
+import { saveText } from '../services/files'
 import { useApp, useNutrition, useToast } from '../store/AppStore'
 import { Sheet, Checkbox, FoodImg, GBar } from '../components/ui'
 import { MEAL_BY_ID } from '../data/meals'
@@ -53,7 +54,7 @@ export default function Plan() {
             <div className="unit" style={{ marginTop: 6 }}>kcal per day · 7 days</div>
           </div>
           <div className="small" style={{ lineHeight: 1.5 }}>
-            Built around your gaps: <b>{gapsLow.map((g) => lc(g.label)).join(', ') || 'overall balance'}</b>. Every meal is scored on how much of each gap it closes per calorie.
+            {N.daysLogged ? 'Built around your gaps' : 'No meals logged yet, so this plan aims for all your daily needs'}{N.daysLogged ? <>: <b>{gapsLow.map((g) => lc(g.label)).join(', ') || 'overall balance'}</b></> : null}. Every meal is scored on how much of each gap it closes per calorie.
           </div>
           <button className="btn btn-primary block" onClick={generate} disabled={busy} style={{ justifyContent: 'space-between', paddingLeft: 26 }}>
             {busy ? (
@@ -91,7 +92,6 @@ export default function Plan() {
     const s = day.slots[slot]
     const meal = MEAL_BY_ID[s.mealId]
     dispatch({ type: 'ADD_ENTRIES', date: day.date, entries: mealToEntries(meal, slot, { scale: s.scale, source: 'plan' }) })
-    api.track('logs', `+ ${meal.name} (plan)`)
     showToast(`Logged ${meal.name}`)
   }
 
@@ -106,12 +106,7 @@ export default function Plan() {
       lines.push(`  Total: ${fmt(planDayTotals(d).kcal)} kcal`, '')
     })
     lines.push('General guidance, not a medical diagnosis.')
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' }))
-    a.download = 'nutrisense-meal-plan.txt'
-    a.click()
-    URL.revokeObjectURL(a.href)
-    api.track('exports', 'meal plan .txt')
+    saveText('nutrisense-meal-plan.txt', lines.join('\n'))
   }
 
   return (

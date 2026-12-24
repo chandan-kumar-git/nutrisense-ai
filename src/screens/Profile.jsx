@@ -2,8 +2,9 @@ import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { dateKey, addDays } from '../data/history'
 import { LayoutGrid, Settings2, Zap, ChevronLeft, Plus, ArrowRight, Flame, Pencil, CalendarDays, Utensils, Activity, Bell, ShieldCheck, Cpu, Users, ChevronRight, LogOut, Languages, AlarmClock } from 'lucide-react'
-import { useApp, useNutrition } from '../store/AppStore'
+import { useApp, useNutrition, useToast } from '../store/AppStore'
 import { Toggle } from '../components/ui'
+import { remindersSupported, enableReminders, disableReminders, REMINDER_TIMES } from '../services/reminders'
 import { bmi, bmiCategory, ACTIVITY, GOALS, DIETS, ALLERGENS, fmt, sumEntries } from '../engine/nutrition'
 import { streakOf } from './Home'
 
@@ -11,6 +12,12 @@ export default function Profile() {
   const nav = useNavigate()
   const { state, dispatch } = useApp()
   const N = useNutrition()
+  const { showToast } = useToast()
+  async function setReminders(on) {
+    const ok = on ? await enableReminders().catch(() => false) : (await disableReminders().catch(() => {}), false)
+    dispatch({ type: 'SET_SETTINGS', patch: { reminders: ok } })
+    showToast(ok ? 'Reminders are on' : on ? 'Allow notifications to get reminders' : 'Reminders are off', ok ? 'check' : 'info')
+  }
   const p = state.profile
   const b = bmi(p)
   const bc = bmiCategory(b)
@@ -20,7 +27,7 @@ export default function Profile() {
       const e = state.logs[dateKey(addDays(new Date(), -i))]
       if (e?.length) days.push(sumEntries(e).kcal)
     }
-    return days.length ? days.reduce((a, x) => a + x, 0) / days.length : N.totals.kcal
+    return days.length ? days.reduce((a, x) => a + x, 0) / days.length : N.totals.kcal || null
   }, [state.logs, N.totals.kcal])
   const menu = [
     { Icon: Pencil, label: 'Edit profile', to: '/profile/edit' },
@@ -64,9 +71,9 @@ export default function Profile() {
         <div className="between">
           <span className="muted" aria-hidden="true"><ChevronLeft size={20} /></span>
           <div>
-            <div className="hero-num" style={{ fontSize: 96 }}>{fmt(weekAvg)}</div>
+            <div className="hero-num" style={{ fontSize: 96 }}>{weekAvg == null ? '–' : fmt(weekAvg)}</div>
             <div className="unit" style={{ fontSize: 15, marginTop: 8 }}>kcal</div>
-            <div className="caps" style={{ marginTop: 2 }}>a day, this week</div>
+            <div className="caps" style={{ marginTop: 2 }}>{weekAvg == null ? 'nothing logged this week' : 'a day, this week'}</div>
           </div>
           <span className="muted" aria-hidden="true"><ChevronRight size={20} /></span>
         </div>
@@ -133,8 +140,11 @@ export default function Profile() {
             <span className="list-ic">
               <AlarmClock size={18} />
             </span>
-            <span className="grow small bold">Meal reminders</span>
-            <Toggle on={state.settings.reminders} onChange={(v) => dispatch({ type: 'SET_SETTINGS', patch: { reminders: v } })} label="Meal reminders" />
+            <span className="grow">
+              <span className="small bold" style={{ display: 'block' }}>Meal reminders</span>
+              <span className="tiny muted">{remindersSupported() ? `Daily at ${REMINDER_TIMES}` : 'Available in the Android app'}</span>
+            </span>
+            {remindersSupported() && <Toggle on={state.settings.reminders} onChange={setReminders} label="Meal reminders" />}
           </div>
           <div className="list-row">
             <span className="list-ic">
@@ -151,13 +161,14 @@ export default function Profile() {
       <button
         className="btn btn-danger block"
         onClick={() => {
+          disableReminders().catch(() => {})
           dispatch({ type: 'RESET' })
           nav('/welcome')
         }}
       >
         <LogOut size={17} /> Sign out & clear device data
       </button>
-      <div className="disclaimer">NutriSense AI v1.0 · IDP P020 · General guidance, not a medical diagnosis</div>
+      <div className="disclaimer">NutriSense AI v2.0 · IDP P020 · General guidance, not a medical diagnosis</div>
     </div>
   )
 }

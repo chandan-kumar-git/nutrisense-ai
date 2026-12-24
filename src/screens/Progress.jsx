@@ -4,11 +4,16 @@ import { Flame, Plus, TrendingUp, TrendingDown, MoreHorizontal, ArrowUpRight } f
 import { useApp, useNutrition, useToast, todayKey } from '../store/AppStore'
 import { Segmented, GBar, Sheet, Stepper, ArrowBtn } from '../components/ui'
 import { computeTargets, sumEntries, dailyScore, fmt, pct } from '../engine/nutrition'
-import { dateKey, addDays, syntheticSeries } from '../data/history'
+import { dateKey, addDays } from '../data/history'
 import { SLOTS } from '../engine/recommend'
-import { api } from '../services/api'
 
 const W = 310
+
+function average(days) {
+  if (!days.length) return { kcal: 0, score: null }
+  const mean = (f) => days.reduce((a, d) => a + f(d), 0) / days.length
+  return { kcal: mean((d) => d.t.kcal), score: Math.round(mean((d) => d.score)) }
+}
 
 export default function Progress() {
   const nav = useNavigate()
@@ -48,22 +53,20 @@ export default function Progress() {
       })
     }
     if (period === 'Month') {
-      const syn = syntheticSeries(targets, 4, 31)
       return Array.from({ length: 4 }, (_, i) => {
         const vals = []
         for (let d = 0; d < 7; d++) {
           const r = dayStats[dateKey(addDays(today, -(3 - i) * 7 - d))]
           if (r) vals.push(r)
         }
-        const kcal = vals.length ? vals.reduce((a, v) => a + v.t.kcal, 0) / vals.length : syn[i].kcal
-        const score = vals.length ? vals.reduce((a, v) => a + v.score, 0) / vals.length : syn[i].score
-        return { label: `Wk ${i + 1}`, kcal, score: Math.round(score), target: targets.kcal }
+        return { label: `Wk ${i + 1}`, ...average(vals), target: targets.kcal }
       })
     }
-    const syn = syntheticSeries(targets, 6, 12)
     return Array.from({ length: 6 }, (_, i) => {
       const d = new Date(today.getFullYear(), today.getMonth() - 5 + i, 1)
-      return { label: d.toLocaleDateString(undefined, { month: 'short' }), kcal: syn[i].kcal, score: syn[i].score, target: targets.kcal }
+      const month = dateKey(d).slice(0, 7)
+      const vals = Object.keys(dayStats).filter((k) => k.startsWith(month)).map((k) => dayStats[k])
+      return { label: d.toLocaleDateString(undefined, { month: 'short' }), ...average(vals), target: targets.kcal }
     })
   }, [period, dayStats, targets, N.entries])
 
@@ -71,23 +74,20 @@ export default function Progress() {
   const active = sel ?? lastFull
   const a = series[active]
   const complete = series.filter((s) => s.score != null && s.kcal > 0 && !s.partial)
-  const avgScore = complete.length ? Math.round(complete.reduce((x, s) => x + s.score, 0) / complete.length) : N.score
-  const prevAvg = useMemo(() => {
-    const vals = []
-    for (let i = 7; i < 14; i++) {
-      const r = dayStats[dateKey(addDays(new Date(), -i))]
-      if (r) vals.push(r.score)
-    }
-    return vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : avgScore - 4
-  }, [dayStats, avgScore])
-  const delta = Math.round(((avgScore - prevAvg) / Math.max(1, prevAvg)) * 100)
+  const avgScore = complete.length ? Math.round(complete.reduce((x, s) => x + s.score, 0) / complete.length) : null
+  // Last 7 finished days against the 7 before them. No comparison unless both weeks have logs.
+  const delta = useMemo(() => {
+    const mean = (from) => average(Array.from({ length: 7 }, (_, i) => dayStats[dateKey(addDays(new Date(), -from - i))]).filter(Boolean)).score
+    const now = mean(1)
+    const before = mean(8)
+    return now == null || !before ? null : Math.round(((now - before) / before) * 100)
+  }, [dayStats])
   const maxK = Math.max(targets.kcal * 1.25, ...series.map((s) => s.kcal))
 
   const trend = useMemo(() => {
     const n = range === '30 Days' ? 30 : range === '3 Months' ? 90 : 365
-    const syn = syntheticSeries(targets, n, n)
-    return Array.from({ length: n - 1 }, (_, i) => dayStats[dateKey(addDays(new Date(), i - n + 1))]?.score ?? syn[i].score)
-  }, [range, dayStats, targets])
+    return Array.from({ length: n - 1 }, (_, i) => dayStats[dateKey(addDays(new Date(), i - n + 1))]?.score).filter((v) => v != null)
+  }, [range, dayStats])
 
   const hits = useMemo(() => {
     const keys = Array.from({ length: 7 }, (_, i) => dateKey(addDays(new Date(), -i)))
@@ -106,6 +106,7 @@ export default function Progress() {
   const wMax = Math.max(...weights.map((w) => w.kg)) + 0.6
   const wy = (v) => 74 - ((v - wMin) / (wMax - wMin)) * 64
   const wPath = weights.map((w, i) => `${i ? 'L' : 'M'}${(i / Math.max(1, weights.length - 1)) * W} ${wy(w.kg)}`).join(' ')
+  const wDays = weights.length > 1 ? Math.round((new Date(weights[weights.length - 1].date) - new Date(weights[0].date)) / 864e5) : 0
   const wDelta = weights.length > 1 ? weights[weights.length - 1].kg - weights[0].kg : 0
 
   return (
@@ -123,8 +124,8 @@ export default function Progress() {
         <div className="between">
           <span className="row" style={{ gap: 6, alignItems: 'baseline' }}>
             <Flame size={20} style={{ alignSelf: 'center' }} />
-            <span className="mid-num">{fmt(a.kcal)}</span>
-            <span className="muted semibold">kcal</span>
+            <span className="mid-num">{a.kcal > 0 ? fmt(a.kcal) : '–'}</span>
+            <span className="muted semibold">{a.kcal > 0 ? (period === 'Month' || period === 'Year' ? 'kcal a day' : 'kcal') : 'nothing logged'}</span>
           </span>
           <span className="small muted semibold">
             Target: <b style={{ color: 'var(--ink)' }} className="num">{fmt(a.target)}</b> kcal
@@ -136,7 +137,7 @@ export default function Progress() {
             const on = i === active
             const p = pct(s.kcal, s.target)
             return (
-              <button key={i} className={`cbar ${on ? 'on' : ''} ${on && p > 108 ? 'over' : ''}`} onClick={() => setSel(i)} aria-label={`${s.label}: ${fmt(s.kcal)} kcal, ${p}% of target`} aria-pressed={on}>
+              <button key={i} className={`cbar ${on ? 'on' : ''} ${on && p > 108 ? 'over' : ''}`} onClick={() => setSel(i)} aria-label={s.kcal > 0 ? `${s.label}: ${fmt(s.kcal)} kcal, ${p}% of target` : `${s.label}: nothing logged`} aria-pressed={on}>
                 <span className="col-b">
                   <span className="fill" style={{ height: `${s.kcal > 0 ? h : 0}%` }}>{on && <span className="tooltip">{p}%</span>}</span>
                 </span>
@@ -151,19 +152,21 @@ export default function Progress() {
         <div className="between" style={{ alignItems: 'flex-start' }}>
           <div>
             <div className="h3">Nutrition score</div>
-            <div className="small muted semibold">{delta >= 0 ? 'Higher' : 'Lower'} than last week</div>
+            <div className="small muted semibold">{delta == null ? 'From the days you logged' : delta === 0 ? 'Same as the week before' : `${delta > 0 ? 'Higher' : 'Lower'} than the week before`}</div>
           </div>
           <ArrowBtn label="Nutrient profile" onClick={() => nav('/nutrients')} />
         </div>
         <div className="row" style={{ alignItems: 'flex-end', gap: 14, marginTop: 8 }}>
           <div style={{ flex: 'none' }}>
-            <span className="big-num" style={{ fontSize: 56 }}>{period === 'Day' ? N.score : avgScore}</span>
-            <div className="small semibold" style={{ color: delta >= 0 ? 'var(--leaf-deep)' : 'var(--coral)' }}>
-              {delta >= 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />} {delta >= 0 ? '+' : ''}
-              {delta}% vs last week
-            </div>
+            <span className="big-num" style={{ fontSize: 56 }}>{period === 'Day' ? (N.entries.length ? N.score : '–') : (avgScore ?? '–')}</span>
+            {delta != null && (
+              <div className="small semibold" style={{ color: delta >= 0 ? 'var(--leaf-deep)' : 'var(--coral)' }}>
+                {delta >= 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />} {delta >= 0 ? '+' : ''}
+                {delta}%
+              </div>
+            )}
           </div>
-          <TrendLine values={trend} />
+          {trend.length > 1 ? <TrendLine values={trend} /> : <span className="small muted grow">Log meals on at least two days to see your trend.</span>}
         </div>
         <div className="row" style={{ gap: 4, marginTop: 12 }}>
           {['30 Days', '3 Months', '1 Year'].map((r) => (
@@ -200,8 +203,7 @@ export default function Progress() {
           <div>
             <div className="h3">Weight</div>
             <div className="small muted semibold">
-              {wDelta > 0 ? '+' : ''}
-              {wDelta.toFixed(1)} kg in {weights.length} weeks
+              {weights.length > 1 ? `${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg in ${wDays >= 14 ? `${Math.round(wDays / 7)} weeks` : `${wDays} days`}` : 'Log it weekly to see a trend'}
             </div>
           </div>
           <span>
@@ -232,7 +234,6 @@ export default function Progress() {
           className="btn btn-primary block"
           onClick={() => {
             dispatch({ type: 'ADD_WEIGHT', date: todayKey(), kg: Math.round(kg * 10) / 10 })
-            api.track('weights', `${kg.toFixed(1)} kg`)
             showToast('Weight saved · targets updated')
             setWeighOpen(false)
           }}

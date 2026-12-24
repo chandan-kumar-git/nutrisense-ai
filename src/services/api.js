@@ -1,12 +1,21 @@
-// Mock backend. Every function is async and mirrors the REST endpoint it would call
-// in production (FastAPI service, see README). Data comes from the in-app knowledge base,
-// so the app runs fully offline; swap these bodies for fetch() calls to go live.
-import { PIPELINE, pickScenario, buildDetection, lookupBarcode, readLabel, analyzeImage, pickByColor, looksEmpty } from '../engine/detector'
-import { SCAN_SCENARIOS } from '../data/meals'
+// The app's engine room. Everything here runs on the device, except the packaged-food lookup, which
+// sends a barcode number to Open Food Facts. The activity log records what really ran and how long it took.
+import { classify, loadVision } from '../engine/vision'
+import { readBarcodeFromImage } from '../engine/barcode'
+import { readLabel } from '../engine/ocr'
+import { findProduct } from './products'
+import { searchCatalog, sameProduct, betterOptions } from './catalog'
 import { coachReply } from '../engine/brain'
 import { generatePlan } from '../engine/recommend'
 import { FOODS } from '../data/foods'
+import { DISHES } from '../data/dishes'
 import { fitsDiet } from '../engine/nutrition'
+
+export const STAGES = [
+  { id: 'load', label: 'Loading the model' },
+  { id: 'pre', label: 'Preparing the photo' },
+  { id: 'net', label: 'Recognising the dish' },
+]
 
 const listeners = new Set()
 const log = []
@@ -17,68 +26,59 @@ export function onApiLog(fn) {
   return () => listeners.delete(fn)
 }
 
-function record(method, path, status, ms, note) {
-  log.unshift({ id: Math.random().toString(36).slice(2), method, path, status, ms, note, at: new Date() })
+function record(where, what, ok, ms, note) {
+  log.unshift({ id: Math.random().toString(36).slice(2), where, what, ok, ms: Math.round(ms), note, at: new Date() })
   if (log.length > 12) log.pop()
   listeners.forEach((fn) => fn([...log]))
 }
 
-const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-
-async function call(method, path, fn, { min = 250, max = 650, note } = {}) {
+async function run(where, what, fn, note) {
   const t0 = performance.now()
-  await wait(min + Math.random() * (max - min))
-  const out = await fn()
-  record(method, path, 200, Math.round(performance.now() - t0), typeof note === 'function' ? note(out) : note)
-  return out
+  try {
+    const out = await fn()
+    record(where, what, true, performance.now() - t0, note?.(out))
+    return out
+  } catch (e) {
+    record(where, what, false, performance.now() - t0, e.message)
+    throw e
+  }
 }
 
+const pctOf = (v) => `${Math.round(v * 100)}%`
+
 export const api = {
-  PIPELINE,
+  warmUp() {
+    loadVision().catch(() => {}) // the scan itself reports a failure
+  },
 
-  async detectFood({ scanIndex, fileName, image, force, profile, onStage }) {
+  // -> { status: 'named' | 'unsure' | 'none', picks: [{ id, name, foods, conf }], ms }
+  async detectFood(image, onStage) {
+    const r = await run('device', 'Food recognition', () => classify(image, { onStage }), (x) => (x.status === 'none' ? 'no food in the photo' : `${DISHES[x.top[0].id].name} ${pctOf(x.top[0].conf)}${x.status === 'unsure' ? ' · not sure' : ''}`))
+    return { status: r.status, ms: r.ms, picks: r.top.map((t) => ({ ...DISHES[t.id], conf: t.conf })) }
+  },
+
+  findBarcode: (image) => run('device', 'Barcode reading', () => readBarcodeFromImage(image), (c) => c || 'no barcode found'),
+  async findProduct(code, mine) {
     const t0 = performance.now()
-    const statsP = image ? analyzeImage(image) : Promise.resolve(null)
-    for (let i = 0; i < PIPELINE.length; i++) {
-      onStage?.(i)
-      await wait(PIPELINE[i].ms)
-      if (i === 1 && !force && looksEmpty(await statsP)) {
-        record('POST', '/api/v1/vision/detect', 200, Math.round(performance.now() - t0), 'no food region found')
-        return { noFood: true }
-      }
+    try {
+      const p = await findProduct(code, mine)
+      const local = p?.mine || p?.bundled
+      record(local ? 'device' : 'internet', local ? 'Product list' : 'Open Food Facts', true, performance.now() - t0, p ? p.name : `${code} not found`)
+      return p
+    } catch (e) {
+      record('internet', 'Open Food Facts', false, performance.now() - t0, e.message)
+      throw e
     }
-    const stats = await statsP
-    const named = fileName && SCAN_SCENARIOS.find((s) => s.keys.some((k) => fileName.toLowerCase().includes(k)))
-    const scenario = named || (stats ? pickByColor(stats, scanIndex, profile) : pickScenario({ scanIndex, fileName, profile }))
-    const det = buildDetection(scenario, scanIndex)
-    record('POST', '/api/v1/vision/detect', 200, Math.round(performance.now() - t0), `${det.name} · ${(det.conf * 100).toFixed(0)}%`)
-    return det
   },
-
-  scanBarcode(index) {
-    return call('GET', `/api/v1/products/barcode`, () => lookupBarcode(index), { min: 700, max: 1200, note: (p) => p.code })
-  },
-
-  readLabel(index) {
-    return call('POST', '/api/v1/vision/ocr-label', () => readLabel(index), { min: 1200, max: 1800, note: (l) => l.name })
-  },
-
-  askCoach(message, ctx) {
-    return call('POST', '/api/v1/coach/chat', () => coachReply(message, ctx), { min: 600, max: 1300, note: (r) => `intent=${r.intent}` })
-  },
-
-  generatePlan(profile, targets, gaps, seed) {
-    return call('POST', '/api/v1/recommend/plan', () => generatePlan(profile, targets, gaps, seed), { min: 900, max: 1500, note: '7 days' })
-  },
+  searchProducts: searchCatalog,
+  sameProduct,
+  betterOptions,
+  readLabel: (image) => run('device', 'Label reading (OCR)', () => readLabel(image), (l) => `${l.found} values read`),
+  askCoach: (message, ctx) => run('device', 'Coach', async () => coachReply(message, ctx), (r) => r.intent),
+  generatePlan: (profile, targets, gaps, seed) => run('device', 'Meal planner', async () => generatePlan(profile, targets, gaps, seed), () => '7 days'),
 
   searchFoods(q, { category = 'all', profile, onlyFit = false } = {}) {
     const s = q.trim().toLowerCase()
-    const res = FOODS.filter((f) => (category === 'all' || f.category === category) && (!s || f.name.toLowerCase().includes(s) || f.tags.some((t) => t.includes(s))) && (!onlyFit || fitsDiet(f, profile)))
-    if (s) record('GET', `/api/v1/foods?q=${encodeURIComponent(s)}`, 200, Math.round(20 + Math.random() * 40), `${res.length} results`)
-    return res
-  },
-
-  track(event, note) {
-    record('POST', `/api/v1/${event}`, 201, Math.round(40 + Math.random() * 90), note)
+    return FOODS.filter((f) => (category === 'all' || f.category === category) && (!s || f.name.toLowerCase().includes(s) || f.tags.some((t) => t.includes(s))) && (!onlyFit || fitsDiet(f, profile)))
   },
 }

@@ -57,6 +57,8 @@ def get_logger(name: str) -> logging.Logger:
 def load_kb():
     foods = json.loads((KB / "foods.json").read_text(encoding="utf-8"))
     meals = json.loads((KB / "meals.json").read_text(encoding="utf-8"))
+    for f in foods:  # a nutrient the source does not list is unknown; the maths counts it as 0, like the app
+        f["n"] = {k: v or 0 for k, v in f["n"].items()}
     return {f["id"]: f for f in foods}, {m["id"]: m for m in meals}
 
 

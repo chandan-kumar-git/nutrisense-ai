@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Plus, Trash2, MessageCircle, Clock, Leaf, ArrowRight, ArrowUp, Sparkles } from 'lucide-react'
+import { ArrowLeft, Plus, Trash2, MessageCircle, Clock, Leaf, ArrowRight, Sparkles } from 'lucide-react'
 import { useApp, useNutrition, useToast, todayKey } from '../store/AppStore'
 import { Segmented, Stepper, FoodImg, IBar, mainFoodId, foodPhoto } from '../components/ui'
 import { FOOD_BY_ID } from '../data/foods'
@@ -8,14 +8,14 @@ import { MEAL_BY_ID } from '../data/meals'
 import { sumItems, pct, fmt, fmtNutrient, NUTRIENTS, statusHex, fitsDiet } from '../engine/nutrition'
 import { smartSwap, slotForNow, SLOTS, hashStr } from '../engine/recommend'
 import { mealToEntries } from '../data/history'
-import { api } from '../services/api'
+import { photoFor } from '../services/photo'
 
 const PORTIONS = [
   { id: 'Small', f: 0.75 },
   { id: 'Medium', f: 1 },
   { id: 'Large', f: 1.35 },
 ]
-const DIET_LABEL = { vegan: 'Vegan', veg: 'Vegetarian', egg: 'Contains egg', nonveg: 'Non-veg' }
+const DIET_LABEL = { unknown: 'Diet not listed', vegan: 'Vegan', veg: 'Vegetarian', egg: 'Contains egg', nonveg: 'Non-veg' }
 
 export default function MealDetailsRoute({ source }) {
   const p = useParams()
@@ -35,7 +35,7 @@ function MealDetails({ source }) {
     if (source === 'scan') {
       const d = state.lastDetection
       if (!d) return null
-      return { name: d.name, items: d.items.map((i) => ({ foodId: i.foodId, servings: i.servings })), match: Math.round(d.conf * 100), photo: d.photo, src: 'scan' }
+      return { name: d.name, items: d.items.map((i) => ({ foodId: i.foodId, servings: i.servings })), match: Math.round(d.conf * 100), photo: photoFor(d.id), src: 'scan' }
     }
     if (source === 'meal') {
       const m = MEAL_BY_ID[params.mealId]
@@ -75,6 +75,7 @@ function MealDetails({ source }) {
   const micro = NUTRIENTS.filter((n) => n.key !== 'protein')
     .map((n) => ({ ...n, p: pct(t[n.key], N.targets[n.key]) }))
     .sort((a, b) => b.p - a.p)
+  const unknown = new Set(items.flatMap((i) => NUTRIENTS.filter((n) => FOOD_BY_ID[i.foodId].n[n.key] == null).map((n) => n.key)))
   const microShown = showAll ? micro : micro.slice(0, 4)
   const [title, ...restParts] = base.name.split(/\s\+\s/)
   const subtitle = restParts.length ? `with ${restParts.join(' & ')}` : base.serving || (base.match ? 'Scanned plate' : 'Single serving')
@@ -82,7 +83,6 @@ function MealDetails({ source }) {
 
   function add() {
     dispatch({ type: 'ADD_ENTRIES', date, entries: mealToEntries({ name: base.name, items: scaled }, slot, { source: base.src, name: base.name }) })
-    api.track('logs', `+ ${base.name} · ${fmt(t.kcal)} kcal`)
     showToast(`Added to ${slotLabel}`)
     nav(date === todayKey() ? '/' : '/diary')
   }
@@ -119,9 +119,9 @@ function MealDetails({ source }) {
             {base.match ? (
               <span className="tag-lime" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 2, padding: '9px 12px', marginBottom: 6 }}>
                 <span className="row" style={{ gap: 4, fontSize: 20 }}>
-                  {base.match}% <ArrowUp size={16} />
+                  {base.match}%
                 </span>
-                <span className="unit" style={{ fontSize: 10 }}>match</span>
+                <span className="unit" style={{ fontSize: 10 }}>confident</span>
               </span>
             ) : (
               <span className="tag-lime" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 2, padding: '9px 12px', marginBottom: 6 }}>
@@ -184,7 +184,7 @@ function MealDetails({ source }) {
                   <div style={{ width: `${Math.min(100, n.p)}%`, background: statusHex(Math.min(100, n.p * 2.5)), borderRadius: 5 }} />
                 </div>
                 <span className="small bold num" style={{ width: 74, textAlign: 'right' }}>
-                  {fmtNutrient(n.key, t[n.key])} {n.unit}
+                  {unknown.has(n.key) && t[n.key] === 0 ? 'not known' : `${unknown.has(n.key) ? '≥ ' : ''}${fmtNutrient(n.key, t[n.key])} ${n.unit}`}
                 </span>
               </div>
             ))}
@@ -255,7 +255,7 @@ function MealDetails({ source }) {
             <ArrowRight size={18} />
           </span>
         </button>
-        <div className="disclaimer">Values are approximate (IFCT 2017 / USDA). Not a medical assessment.</div>
+        <div className="disclaimer">{items.map((i) => FOOD_BY_ID[i.foodId].source).filter(Boolean).length === items.length ? `Source: ${[...new Set(items.map((i) => FOOD_BY_ID[i.foodId].source))].join(', ')}.` : 'Values are approximate, compiled from IFCT 2017 and USDA references.'} Not a medical assessment.</div>
       </div>
     </div>
   )

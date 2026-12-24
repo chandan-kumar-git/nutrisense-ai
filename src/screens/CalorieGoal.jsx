@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Settings2, Flame, CircleCheck, CircleAlert, RotateCcw } from 'lucide-react'
 import { useApp, useToast } from '../store/AppStore'
 import { computeTargets, fmt } from '../engine/nutrition'
-import { api } from '../services/api'
 
 const MIN = 1200
 const MAX = 4000
@@ -21,7 +20,6 @@ export default function CalorieGoal() {
 
   function save() {
     dispatch({ type: 'UPDATE_PROFILE', patch: { kcalOverride: kcal === base.autoKcal ? null : kcal }, keepPlan: false })
-    api.track('users/me/goal', `${kcal} kcal`)
     showToast(`Daily goal set to ${fmt(kcal)} kcal`)
     nav(-1)
   }

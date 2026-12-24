@@ -119,7 +119,7 @@ function fulfil(offer, ctx, hi, raw) {
     }
   }
   if (offer.type === 'plan') return { intent: 'plan', text: `${lead}Your full 7-day plan is one tap away.`, actions: [{ label: 'Open 7-day plan', to: '/plan' }], offer: null }
-  if (offer.type === 'water') return { intent: 'water', text: `${lead}Logged reminder set. Tap below to add a glass now.`, actions: [{ label: 'Log a glass', do: 'water+1' }], offer: null }
+  if (offer.type === 'water') return { intent: 'water', text: `${lead}Tap below to add a glass now.`, actions: [{ label: 'Log a glass', do: 'water+1' }], offer: null }
   return fulfil({ type: 'meal' }, ctx, hi, raw)
 }
 
@@ -216,6 +216,12 @@ function smartFallback(raw, text, ctx, hi) {
 
 export function coachReply(message, ctx) {
   const r = reply(message, ctx)
+  if (ctx.noData && r.intent === 'plan') r.text = r.text.replace(/ that targets your gaps( \([^)]*\))?/, '. You haven’t logged any meals yet, so it aims for all your daily needs')
+  // With an empty diary every nutrient reads 0%, which says nothing about the person. Don't call it a gap.
+  if (ctx.noData && !['food', 'compare', 'medical', 'water', 'targets', 'bmi', 'plan', 'eaten', 'alternative', 'didyoumean'].includes(r.intent) && /%|this week|is hafte/i.test(r.text)) {
+    r.text = r.cards?.length ? 'You haven’t logged any meals this week, so I can’t see your gaps yet. These suit your diet and calorie target:' : 'You haven’t logged any meals this week, so I can’t judge your intake yet. Log what you eat and ask me again.'
+    r.actions = r.cards?.length ? r.actions : [{ label: 'Scan a meal', to: '/scan' }]
+  }
   return { query: message.trim(), ...r }
 }
 

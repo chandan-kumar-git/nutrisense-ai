@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useApp, useToast, todayKey } from '../store/AppStore'
 import { TopBar, Stepper } from '../components/ui'
 import { ACTIVITY, GOALS, DIETS, ALLERGENS, computeTargets, fmt } from '../engine/nutrition'
-import { api } from '../services/api'
 
 export default function EditProfile() {
   const nav = useNavigate()
@@ -17,7 +16,6 @@ export default function EditProfile() {
   function save() {
     dispatch({ type: 'UPDATE_PROFILE', patch: { ...p, name: p.name.trim() || state.profile.name } })
     if (p.weightKg !== state.profile.weightKg) dispatch({ type: 'ADD_WEIGHT', date: todayKey(), kg: p.weightKg })
-    api.track('users/me', 'profile updated')
     showToast('Profile saved · targets recalculated')
     nav('/profile')
   }

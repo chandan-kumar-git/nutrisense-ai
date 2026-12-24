@@ -6,11 +6,11 @@ Team: Garveet Singh, Vishwas Ahuja, Chandan Kumar, Reedima (CSE) · Prerna Singh
 
 This folder holds the data and modelling work behind the app: cleaning food logs, estimating requirements, predicting nutrient gaps and ranking meal suggestions. Everything here runs, and every number in `reports/` and `models/MODEL_CARD.md` is produced by the code.
 
-> **Honest scope.** No real users exist yet, so the training data is a **synthetic cohort** built from the app's food knowledge base and ICMR-NIN 2020 RDAs. The results show that the pipeline works and how methods compare. They are not evidence of real-world accuracy. The food-photo classifier is written but **not trained** (it needs a labelled image dataset; see `vision/README.md`).
+> **Honest scope.** No real users exist yet, so the training data is a **synthetic cohort** built from the app's food knowledge base and ICMR-NIN 2020 RDAs. The results show that the pipeline works and how methods compare. They are not evidence of real-world accuracy. The app does not use these two models. The food-photo classifier in `vision/` is separate: it is trained on real photos and does run in the app.
 
 ## Pipeline
 ```
-data/knowledge_base   116 foods × 14 nutrients, 93 meals (exported from the app)
+data/knowledge_base   foods × 14 nutrients and 93 meals, exported from the app (116 foods at the last run, 125 now)
         │  simulate.py   1,200 synthetic users × 14 days, with realistic logging noise
         ▼
 data/raw              user_profiles · food_logs (121k rows) · suggestion_feedback (174k)
@@ -74,9 +74,10 @@ Full tables, confusion matrices and limits are in `models/MODEL_CARD.md`. Charts
 | `nutrisense_ml/train_recommender.py` | acceptance model training |
 | `nutrisense_ml/report.py` | figures, model card, JSON export for the app |
 | `nutrisense_ml/predict.py` | inference demo |
-| `vision/` | food-photo classifier (MobileNetV3 transfer learning), not trained yet |
+| `vision/` | food-photo classifier trained on real photos, used by the app |
+| `scripts/check_sources.py` | compares the app’s food values with the Indian Nutrient Databank |
 
 ## Next steps
 1. Collect consented real logs from a pilot group; re-run the pipeline on them.
-2. Build or borrow a labelled Indian-food photo set and train `vision/`.
-3. Load `models/gap_model_export.json` in the app to replace the rule-based gap status.
+2. Photograph real canteen and home plates, test `vision/` on them, then add them to training.
+3. Use the gap model in the app only if it beats the 3-day average on real logs. On simulated ones it ties.

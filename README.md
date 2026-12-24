@@ -6,9 +6,9 @@
 
 AI Nutrition Detection and Diet Suggestion using Deep Learning · IDP P020 · Mentor: Dr. Vivek Sharma
 
-[Try it in the browser](https://nutrisense-ai-p020.vercel.app) · [Download the Android APK](https://github.com/chandan-kumar-git/nutrisense-ai/releases/latest/download/NutriSense-AI.apk) (12.7 MB)
+[Try it in the browser](https://nutrisense-ai-p020.vercel.app) · [Download the Android APK](https://github.com/chandan-kumar-git/nutrisense-ai/releases/latest/download/NutriSense-AI.apk) (40.7 MB)
 
-<img src="docs/screenshots/desktop.png" alt="NutriSense AI in presentation mode: the phone app with the live pipeline, demo navigator and API activity panels" width="100%">
+<img src="docs/screenshots/desktop.png" alt="NutriSense AI in presentation mode: the phone app with the pipeline, navigator and activity panels" width="100%">
 
 </div>
 
@@ -25,7 +25,7 @@ profile → scan / log meal → requirement estimation → gap analysis → reco
 <table>
   <tr>
     <td align="center" width="25%"><img src="docs/screenshots/a03-home.png" width="200" alt="Home"><br><sub><b>Home</b><br>calories, macros, 7-day check</sub></td>
-    <td align="center" width="25%"><img src="docs/screenshots/a08-scanresult.png" width="200" alt="Scan result"><br><sub><b>Scan result</b><br>items, grams, confidence</sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/a08-scanresult.png" width="200" alt="Scan result"><br><sub><b>Scan result</b><br>dish, confidence, alternatives</sub></td>
     <td align="center" width="25%"><img src="docs/screenshots/a09-meal.png" width="200" alt="Meal details"><br><sub><b>Meal details</b><br>portions, micronutrients, swaps</sub></td>
     <td align="center" width="25%"><img src="docs/screenshots/a13-nutrients.png" width="200" alt="Nutrient gaps"><br><sub><b>Nutrient profile</b><br>11-nutrient gap analysis</sub></td>
   </tr>
@@ -39,7 +39,7 @@ profile → scan / log meal → requirement estimation → gap analysis → reco
     <td align="center"><img src="docs/screenshots/a20-goal.png" width="200" alt="Calorie goal"><br><sub><b>Calorie goal</b><br>slider with live macro split</sub></td>
     <td align="center"><img src="docs/screenshots/a21-profile.png" width="200" alt="Profile"><br><sub><b>Profile</b><br>targets, privacy, export</sub></td>
     <td align="center"><img src="docs/screenshots/mobile.png" width="200" alt="Mobile web"><br><sub><b>Mobile web</b><br>full screen on a phone</sub></td>
-    <td></td>
+    <td align="center"><img src="docs/screenshots/a22-product.png" width="200" alt="Packaged product"><br><sub><b>Packaged product</b><br>values, warnings, better options</sub></td>
   </tr>
 </table>
 
@@ -65,29 +65,59 @@ adb install NutriSense-AI.apk
 | Screen | What it does |
 |---|---|
 | Onboarding | Six steps: about you, body (live BMI), activity, diet and allergies, goal, consent (DPDP-style). Ends with your daily target. |
-| Home | Calorie ring and macros, 7-day nutrient check, an AI meal idea for the next meal, today's meals, water tracker, weekly score |
-| Scan | Food, barcode and label modes, live camera, photo upload, an animated 5-stage vision pipeline, confidence and alternatives |
+| Home | Calorie ring and macros, 7-day nutrient check, a meal idea for the next meal, today's meals, water tracker, weekly score |
+| Scan | Food, barcode and nutrition-label modes, live camera or photo upload. Shows its confidence, asks when unsure, and says when there is no food |
 | Meal details | Small/medium/large portions, 10 micronutrients, smart swaps, add to any meal slot |
+| Packaged food | Offline list of Indian products, search that forgives spelling, traffic-light labels, better options, allergy warnings, teach the app a new pack |
 | Add food | 100+ Indian foods, "fits my diet" filter, sort by nutrient density, ready-made meals |
 | Nutrient profile | 11-nutrient gap analysis (adequate / needs attention / higher priority) with an action plan and food sources |
 | AI Coach | Chat in English and Hinglish, 25+ intents, voice input, tappable meal cards, medical-boundary handling |
 | Meal plan | 7-day plan optimised for your gaps, swap any meal, grocery list, export |
-| Profile and privacy | BMR, TDEE and RDA targets, consent status, JSON data export, erase-all |
-| How the AI works | Pipeline, model card, approach comparison, limitations |
+| Profile and privacy | BMR, TDEE and RDA targets, consent status, working consent withdrawal, JSON data export, erase-all, daily reminders (Android) |
+| How the AI works | Steps, measured test results, what is and isn’t AI, limits |
 
-## How the AI works in this build
+## How it works
 
-Everything is computed on the device from a curated knowledge base, so every answer is grounded in your own data:
+Everything runs on the phone except one thing: when a barcode is not in the app’s own list, its number is sent to [Open Food Facts](https://world.openfoodfacts.org). There is no server of ours and no account.
 
-- `src/data/foods.js`: 116 foods × 14 nutrients (IFCT 2017 / USDA reference values)
-- `src/data/meals.js`: 92 meal combinations, 28 scan plates, 12 barcode products, 6 nutrition labels
-- `src/engine/nutrition.js`: Mifflin-St Jeor energy, ICMR-NIN 2020 RDAs, gap thresholds, daily score
-- `src/engine/recommend.js`: gap-closing meal ranking, 7-day planner, smart swaps, grocery list
-- `src/engine/coach.js`: rule-based NLU (English and Hinglish), food lookups ("2 roti"), comparisons ("paneer vs chicken"), medical and supplement guardrails
-- `src/engine/detector.js`: food recognition is **simulated** in this build. Scans rotate through diet-compatible plates; uploading a photo named e.g. `biryani.jpg` returns that dish.
-- `ml/`: the Python side: data simulation, cleaning, and training the gap model and recommender (see [`ml/README.md`](ml/README.md)).
+| Part | How it is done | Code |
+|---|---|---|
+| Naming the dish in a photo | Convolutional network fine-tuned on food photos, run with ONNX Runtime | `src/engine/vision.js`, `ml/vision/` |
+| Barcodes | ZXing-C++; two views of the photo must agree | `src/engine/barcode.js` |
+| Packaged products | 32,327 Indian products in the app, then Open Food Facts online | `src/services/catalog.js`, `src/services/products.js` |
+| Nutrition labels | Tesseract OCR; energy is cross-checked against protein, carbs and fat | `src/engine/ocr.js`, `src/engine/labelParse.js` |
+| Daily needs and gaps | Mifflin-St Jeor energy, ICMR-NIN 2020 RDAs, 7-day average | `src/engine/nutrition.js` |
+| Meal ideas, 7-day plan, swaps | Ranking by nutrients per calorie, filtered by diet and allergies | `src/engine/recommend.js` |
+| Coach | Written rules in English and Hinglish. It is **not** a language model | `src/engine/brain.js`, `src/engine/coach.js` |
+| Food values | 125 foods × 14 nutrients | `src/data/foods.js` |
 
-`src/services/api.js` is a single mock backend whose functions mirror REST endpoints (`POST /api/v1/vision/detect`, `/coach/chat`, `/recommend/plan`, …). Replace their bodies with `fetch()` calls to connect a real FastAPI + TensorFlow service. User data stays in `localStorage` on the device.
+### Food recognition results
+
+EfficientNet-B0, tested once on 2,732 photos that were never used in training:
+
+| | |
+|---|---|
+| Right on the first guess | **89.6%** |
+| Right in the top 3 | 97.1% |
+| Dishes it names by itself (otherwise it asks) | 88.8% |
+| Right when it names a dish by itself | 94.9% |
+| Other photos wrongly given a dish name | 4.1% |
+
+It knows 49 dishes and was trained on 13,659 photos, after 3,730 duplicates were removed. The weakest are chicken curry (44%), rajma (70%), dum aloo (71%), dal makhani (76%). The test photos come from the same public collections as the training photos, so expect lower accuracy on real canteen and home plates; that has not been measured yet. Details: [model card](ml/models/MODEL_CARD.md), [data sources and licences](ml/vision/README.md).
+
+### Packaged food
+
+The app carries 32,327 Indian products from Open Food Facts (ODbL), so common packs work offline and by name. 16,394 have nutrition values that passed consistency checks; the rest are known by name only. For those, the app offers the same product in another pack size, or you scan the label once and it remembers. No list covers every product. Rebuild it with `ml/scripts/build_indian_products.py`.
+
+Barcode reading was tested on 300 generated photos of real Indian product codes with blur, dim light, glare and odd angles: 258 were read correctly, 42 were not read, and none gave a wrong number. All 258 showed nutrition values without internet. These are not photos of real packets, so results on a phone will differ.
+
+### What it does not do
+
+- It names one dish per photo. It does not find several items on a thali or weigh portions; you set the portion.
+- 9 foods are computed from the Indian Nutrient Databank. The other 116 were compiled from IFCT 2017 and USDA references without noting each entry. Of 39 we compared with the databank, 22 are within 25% on energy; rich curries, lassi and kheer are much higher than its recipes (`ml/data/knowledge_base/source_check.json`).
+- Product data is typed in by volunteers. Check it against the pack, above all for allergies.
+- Label reading needs a flat, sharp, well-lit photo. Creased or glossy packs often fail, so every value can be edited before it is saved.
+- The nutrient-gap and recommender models in [`ml/`](ml/README.md) were trained on **simulated** users. They are research work and are not used in the app.
 
 > General guidance, not a medical diagnosis.
 
@@ -100,7 +130,9 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-On a desktop the app runs inside a phone frame with presentation panels (live pipeline, demo navigator, API activity). Tap **Explore with a demo profile** to load a vegetarian user with two weeks of meal history.
+On a desktop the app runs inside a phone frame with side panels (pipeline, navigator, and what just ran with real timings). Tap **Explore with a demo profile** to load made-up meals; the app labels them as sample data and can remove them.
+
+Run the tests with `npm test`.
 
 Build the APK yourself:
 
@@ -113,7 +145,7 @@ cd android && ./gradlew assembleDebug
 
 ## Design
 
-Light grey ground, white 28px cards, a lime calendar card, lime-to-leaf gradient bars over hatched tracks, huge hairline numerals ("256 KCAL") and a black floating scan button. Type is Urbanist, self-hosted. The 116 food photos are free-licensed images from Wikimedia Commons, credited in the app.
+Light grey ground, white 28px cards, a lime calendar card, lime-to-leaf gradient bars over hatched tracks, huge hairline numerals ("256 KCAL") and a black floating scan button. Type is Urbanist, self-hosted. The food photos are free-licensed images from Wikimedia Commons, credited in the app.
 
 ## Team
 

@@ -5,7 +5,6 @@ import { useApp } from '../store/AppStore'
 import { Checkbox, Toggle, Sheet, GBar, foodPhoto } from '../components/ui'
 import { PolicyText } from './Privacy'
 import { ACTIVITY, GOALS, DIETS, ALLERGENS, computeTargets, bmi, bmiCategory, fmt } from '../engine/nutrition'
-import { api } from '../services/api'
 
 const DEMO = { name: 'Aarav', age: 21, gender: 'male', heightCm: 172, weightKg: 68, activity: 'light', diet: 'veg', goal: 'maintain', allergies: [] }
 const STEPS = 7
@@ -15,8 +14,8 @@ export default function Onboarding() {
   const nav = useNavigate()
   const [step, setStep] = useState(0)
   const [p, setP] = useState({ name: '', age: 21, gender: 'female', heightCm: 162, weightKg: 58, activity: 'light', diet: 'veg', goal: 'maintain', allergies: [] })
-  const [consent, setConsent] = useState({ terms: false, processing: false, medical: false, analytics: false })
-  const [demo, setDemo] = useState(true)
+  const [consent, setConsent] = useState({ terms: false, processing: false, medical: false })
+  const [demo, setDemo] = useState(false)
   const [policy, setPolicy] = useState(false)
   const set = (patch) => setP((x) => ({ ...x, ...patch }))
   const targets = useMemo(() => computeTargets(p), [p])
@@ -25,7 +24,6 @@ export default function Onboarding() {
 
   const finish = (profile = p, withDemo = demo, c = consent) => {
     dispatch({ type: 'ONBOARD', profile: { ...profile, name: profile.name.trim() || 'Friend' }, consent: { ...c, at: new Date().toISOString(), version: '1.0' }, demo: withDemo })
-    api.track('users', `profile created · ${profile.diet} · ${profile.goal}`)
     nav('/', { replace: true })
   }
 
@@ -44,7 +42,7 @@ export default function Onboarding() {
             <Flame size={15} color="#ff8a4c" /> 380 kcal
           </div>
           <div className="float-chip" style={{ left: 40, bottom: 34, animationDelay: '2.4s' }}>
-            <Sparkles size={15} color="#4f9a2a" /> Masala Dosa · 95%
+            <Sparkles size={15} color="#4f9a2a" /> Masala Dosa
           </div>
         </div>
         <div className="col" style={{ gap: 10, marginTop: 6 }}>
@@ -66,7 +64,7 @@ export default function Onboarding() {
               <ArrowRight size={18} />
             </span>
           </button>
-          <button className="btn btn-outline block" onClick={() => finish(DEMO, true, { terms: true, processing: true, medical: true, analytics: false })}>
+          <button className="btn btn-outline block" onClick={() => finish(DEMO, true, { terms: true, processing: true, medical: true })}>
             Explore with a demo profile
           </button>
           <div className="disclaimer">General guidance, not a medical diagnosis</div>
@@ -195,7 +193,6 @@ export default function Onboarding() {
               ['terms', 'I accept the Terms of Use', 'You are 13+ and use the app for general wellness.', true],
               ['processing', 'Process my health & food data', 'Profile, meals and photos are used only to estimate nutrition, on this device.', true],
               ['medical', 'I understand this is not medical advice', 'Results are estimates and do not replace a doctor or dietitian.', true],
-              ['analytics', 'Share anonymous usage analytics', 'Optional. You can change this anytime.', false],
             ].map(([k, t, d, req]) => (
               <button key={k} className="check-row" onClick={() => setConsent((c) => ({ ...c, [k]: !c[k] }))} aria-pressed={consent[k]}>
                 <Checkbox on={consent[k]} />
@@ -248,7 +245,7 @@ export default function Onboarding() {
             <div className="check-row" style={{ alignItems: 'center' }}>
               <div className="grow">
                 <div className="bold small">Load 2 weeks of sample meals</div>
-                <div className="tiny muted">Recommended for demos: fills charts and gap analysis.</div>
+                <div className="tiny muted">Made-up meals to try the charts. Labelled, and removable anytime.</div>
               </div>
               <Toggle on={demo} onChange={setDemo} label="Load sample history" />
             </div>

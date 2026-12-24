@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Search, Plus, ScanLine, SlidersHorizontal, Sparkles } from 'lucide-react'
 import { useApp, useNutrition, useToast, todayKey } from '../store/AppStore'
@@ -9,6 +9,7 @@ import { api } from '../services/api'
 import { fmt, fitsDiet, NUTRIENTS, fmtNutrient, lc } from '../engine/nutrition'
 import { SLOTS, slotForNow, recommendMeals, mealTotals } from '../engine/recommend'
 import { mealToEntries } from '../data/history'
+import { ProductRow } from './Product'
 
 const SORTS = [{ key: 'relevance', label: 'Relevance' }, ...NUTRIENTS.slice(0, 6).map((n) => ({ key: n.key, label: `High ${lc(n.label)}` })), { key: 'lowcal', label: 'Low calorie' }]
 
@@ -24,7 +25,18 @@ export default function AddFood() {
   const [cat, setCat] = useState('all')
   const [onlyFit, setOnlyFit] = useState(true)
   const [sort, setSort] = useState('relevance')
-  const [tab, setTab] = useState('foods')
+  const [tab, setTab] = useState(sp.get('tab') || 'foods')
+  const [packs, setPacks] = useState([])
+
+  useEffect(() => {
+    if (tab !== 'packaged') return
+    let live = true
+    const t = setTimeout(() => api.searchProducts(q).then((r) => live && setPacks(r)).catch(() => live && setPacks([])), 150)
+    return () => {
+      live = false
+      clearTimeout(t)
+    }
+  }, [q, tab])
 
   const results = useMemo(() => {
     const r = api.searchFoods(q, { category: cat, profile: state.profile, onlyFit })
@@ -51,7 +63,6 @@ export default function AddFood() {
 
   function quickAdd(food) {
     dispatch({ type: 'ADD_ENTRIES', date, entries: mealToEntries({ name: food.name, items: [{ foodId: food.id, servings: 1 }] }, slot, { name: food.name }) })
-    api.track('logs', `+ ${food.name}`)
     showToast(`${food.name} added to ${SLOTS.find((s) => s.id === slot).label}`)
   }
 
@@ -69,12 +80,15 @@ export default function AddFood() {
       />
       <div className="search">
         <Search size={18} />
-        <input className="input" placeholder="Search 100+ foods: dal, paneer, dosa…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search foods" />
+        <input className="input" placeholder={tab === 'packaged' ? 'Good Day, Maggi, Yippee, Amul…' : 'Search 100+ foods: dal, paneer, dosa…'} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search foods" />
       </div>
 
       <div className="seg">
         <button className={tab === 'foods' ? 'on' : ''} onClick={() => setTab('foods')}>
           Foods
+        </button>
+        <button className={tab === 'packaged' ? 'on' : ''} onClick={() => setTab('packaged')}>
+          Packaged
         </button>
         <button className={tab === 'meals' ? 'on' : ''} onClick={() => setTab('meals')}>
           Meals
@@ -150,6 +164,21 @@ export default function AddFood() {
             </div>
           </div>
         </>
+      )}
+
+      {tab === 'packaged' && (
+        <div className="card" style={{ padding: '4px 16px' }}>
+          <div className="list">
+            {packs.map((p) => <ProductRow key={p.code} p={p} onClick={() => nav(`/product/${p.code}?slot=${slot}&date=${date}`)} />)}
+            {packs.length === 0 && (
+              <div className="empty">
+                {q.trim().length > 1 ? 'Not in the app’s list. Scan its barcode to check online, or scan its label.' : 'Type a brand or product name.'}
+                <button className="btn btn-primary sm" onClick={() => nav('/scan?mode=barcode')}><ScanLine size={16} /> Scan barcode</button>
+              </div>
+            )}
+          </div>
+          {packs.length > 0 && <div className="tiny muted" style={{ padding: '10px 0' }}>Data: Open Food Facts (ODbL), typed in by volunteers.</div>}
+        </div>
       )}
 
       {tab === 'meals' && (

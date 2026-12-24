@@ -14,13 +14,14 @@ export function buildNotifications(state, N) {
   const today = todayKey()
   const streak = streakOf(state.logs)
   const low = N.gaps.filter((g) => g.pct < 50)
-  if (low.length) out.push({ id: `gap-${today}-${low[0].key}`, icon: 'warn', title: `${low[0].label} needs attention`, body: `Your 7-day average is ${low[0].pct}% of target. Tap for food sources.`, to: '/nutrients', time: '9:00 AM' })
-  if (N.water < N.targets.water / 2 && h >= 12) out.push({ id: `water-${today}`, icon: 'water', title: 'Hydration check', body: `Only ${N.water} of ${N.targets.water} glasses so far. Time for a glass of water?`, to: '/', time: '12:30 PM' })
-  if (!N.entries.some((e) => e.slot === 'lunch') && h >= 14) out.push({ id: `lunch-${today}`, icon: 'bell', title: 'Did you have lunch?', body: 'Snap your plate to log it in 3 seconds.', to: '/scan', time: '2:15 PM' })
-  if (streak >= 3) out.push({ id: `streak-${streak}`, icon: 'trophy', title: `${streak}-day streak! 🔥`, body: 'Consistency beats perfection. Keep logging.', to: '/progress', time: 'Today' })
-  out.push({ id: `insight-${today}`, icon: 'ai', title: 'New AI insight', body: `${N.gaps[0].label} is your biggest gap this week. Ask your coach for meal ideas.`, to: '/coach', time: '8:00 AM' })
-  if (!state.plan) out.push({ id: 'plan-ready', icon: 'plan', title: 'Your 7-day plan is waiting', body: 'Generate a plan tuned to your gaps and diet.', to: '/plan', time: 'Yesterday' })
-  out.push({ id: 'privacy-1', icon: 'shield', title: 'Your data stays on this device', body: 'Review consent, export or delete your data anytime.', to: '/privacy', time: 'Mon' })
+  if (!N.daysLogged) out.push({ id: 'first-meal', icon: 'bell', title: 'Log your first meal', body: 'Your nutrient check starts once there is something in the diary.', to: '/scan' })
+  if (N.daysLogged && low.length) out.push({ id: `gap-${today}-${low[0].key}`, icon: 'warn', title: `${low[0].label} needs attention`, body: `Your 7-day average is ${low[0].pct}% of target. Tap for food sources.`, to: '/nutrients' })
+  if (N.water < N.targets.water / 2 && h >= 12) out.push({ id: `water-${today}`, icon: 'water', title: 'Hydration check', body: `Only ${N.water} of ${N.targets.water} glasses so far. Time for a glass of water?`, to: '/' })
+  if (!N.entries.some((e) => e.slot === 'lunch') && h >= 14) out.push({ id: `lunch-${today}`, icon: 'bell', title: 'Did you have lunch?', body: 'Snap your plate to log it.', to: '/scan' })
+  if (streak >= 3) out.push({ id: `streak-${streak}`, icon: 'trophy', title: `${streak}-day streak! 🔥`, body: 'Consistency beats perfection. Keep logging.', to: '/progress' })
+  if (N.daysLogged) out.push({ id: `insight-${today}`, icon: 'ai', title: 'This week’s biggest gap', body: `${N.gaps[0].label} is lowest at ${N.gaps[0].pct}%. Ask your coach for meal ideas.`, to: '/coach' })
+  if (!state.plan) out.push({ id: 'plan-ready', icon: 'plan', title: 'No meal plan yet', body: 'Generate a plan tuned to your gaps and diet.', to: '/plan' })
+  out.push({ id: 'privacy-1', icon: 'shield', title: 'Your data stays on this device', body: 'Review consent, export or delete your data anytime.', to: '/privacy' })
   return out
 }
 
@@ -46,10 +47,7 @@ export default function Notifications() {
                 <Ic size={18} />
               </span>
               <div className="grow">
-                <div className="between">
-                  <span className="bold small">{n.title}</span>
-                  <span className="tiny muted">{n.time}</span>
-                </div>
+                <div className="bold small">{n.title}</div>
                 <div className="small muted" style={{ marginTop: 2, lineHeight: 1.45 }}>{n.body}</div>
               </div>
               {unread && <span style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--coral)', marginTop: 6, flex: 'none' }} />}

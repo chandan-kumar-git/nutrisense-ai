@@ -1,11 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { computeTargets, sumEntries, averageTotals, gapAnalysis, dailyScore } from '../engine/nutrition'
 import { seedHistory, seedWater, seedWeights, dateKey, addDays } from '../data/history'
+import { FOOD_BY_ID, registerCustomFoods } from '../data/foods'
 
 const STORAGE_KEY = 'nutrisense.v1'
 
 const initial = {
+  schema: 2,
   onboarded: false,
+  sample: false, // demo data loaded
+  customFoods: {}, // packaged products the user logged
+  myProducts: {}, // barcode -> values the user read from a label
   profile: null,
   consent: null,
   logs: {},
@@ -16,15 +21,25 @@ const initial = {
   scanCount: 0,
   lastDetection: null,
   readNotifs: [],
-  settings: { reminders: true, hinglish: true, units: 'metric', shareAnalytics: false },
+  settings: { reminders: false, hinglish: true, units: 'metric' },
   createdAt: null,
+}
+
+// Version 1 stored switches that did nothing (reminders, analytics) and kept the last scanned photo.
+export function migrate(saved) {
+  if (saved.schema === 2) return saved
+  const { analytics, ...consent } = saved.consent || {}
+  const { shareAnalytics, ...settings } = saved.settings || {}
+  return { ...saved, schema: 2, consent: saved.consent ? consent : null, settings: { ...initial.settings, ...settings, reminders: false }, lastDetection: null }
 }
 
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return initial
-    return { ...initial, ...JSON.parse(raw) }
+    const state = { ...initial, ...migrate(JSON.parse(raw)) }
+    registerCustomFoods(state.customFoods)
+    return state
   } catch {
     return initial
   }
@@ -37,6 +52,7 @@ function reducer(state, a) {
       return {
         ...initial,
         onboarded: true,
+        sample: !!a.demo,
         profile: p,
         consent: a.consent,
         logs: a.demo ? seedHistory(p) : {},
@@ -51,6 +67,23 @@ function reducer(state, a) {
     case 'ADD_ENTRIES': {
       const cur = state.logs[a.date] || []
       return { ...state, logs: { ...state.logs, [a.date]: [...cur, ...a.entries] } }
+    }
+    case 'ADD_CUSTOM_FOOD':
+      registerCustomFoods({ [a.food.id]: a.food })
+      return { ...state, customFoods: { ...state.customFoods, [a.food.id]: a.food } }
+    case 'SAVE_PRODUCT':
+      return { ...state, myProducts: { ...state.myProducts, [a.product.code]: a.product } }
+    case 'FORGET_PRODUCT': {
+      const { [a.code]: _gone, ...rest } = state.myProducts
+      return { ...state, myProducts: rest }
+    }
+    case 'CLEAR_SAMPLE': {
+      const logs = {}
+      for (const [k, list] of Object.entries(state.logs)) {
+        const own = list.filter((e) => !e.sample)
+        if (own.length) logs[k] = own
+      }
+      return { ...state, sample: false, logs, water: {}, weights: [{ date: dateKey(new Date()), kg: state.profile.weightKg }] }
     }
     case 'REMOVE_ENTRY':
       return { ...state, logs: { ...state.logs, [a.date]: (state.logs[a.date] || []).filter((e) => e.id !== a.id) } }
@@ -80,8 +113,6 @@ function reducer(state, a) {
       return { ...state, settings: { ...state.settings, ...a.patch } }
     case 'CONSENT':
       return { ...state, consent: { ...state.consent, ...a.patch } }
-    case 'IMPORT':
-      return { ...initial, ...a.data }
     case 'RESET':
       return { ...initial }
     default:
@@ -169,6 +200,8 @@ export function useNutrition(date) {
       remaining: Math.round(targets.kcal - totals.kcal),
       water: state.water[key] || 0,
       daysLogged: week.length,
+      // logged items whose source doesn't list every vitamin or mineral
+      unlisted: week.flat().filter((e) => Object.values(FOOD_BY_ID[e.foodId]?.n || {}).some((v) => v == null)).length,
     }
   }, [state.profile, state.logs, state.water, key])
 }

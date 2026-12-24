@@ -25,9 +25,11 @@ const Q = {
   samosa: 'samosa', vada_pav: 'vada pav', pani_puri: 'pani puri', pav_bhaji: 'pav bhaji', chole_bhature: 'chole bhature', pizza: 'margherita pizza', veg_burger: 'veggie burger',
   fries: 'french fries', pasta_white: 'alfredo pasta', pasta_red: 'penne arrabbiata', maggi: 'instant noodles bowl', hakka_noodles: 'hakka noodles', fried_rice: 'vegetable fried rice',
   gulab_jamun: 'gulab jamun', kheer: 'kheer', ice_cream: 'ice cream scoop',
+  dal_makhani: 'dal makhani', kadai_paneer: 'kadai paneer', aloo_sabzi: 'potato masala curry indian', naan: 'butter naan', kathi_roll: 'kathi roll',
+  mutton_kebab: 'seekh kebab', green_chutney: 'green chutney', ras_malai: 'ras malai', kulfi: 'kulfi',
 }
 
-const UA = 'NutriSenseIDP/1.0 (student project; offline demo)'
+const UA = 'food-photo-fetcher/1.0'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = path.join(root, 'public', 'food')
 const creditsFile = path.join(root, 'src', 'data', 'photoCredits.json')
@@ -50,7 +52,7 @@ for (const id of ids) {
     for (let t = 0; t < 6; t++) {
       const res = await fetch(url, { headers: { 'User-Agent': UA } })
       const txt = await res.text()
-      if (txt.startsWith('{')) { j = JSON.parse(txt); break }
+      if (txt.startsWith('{') && !txt.startsWith('{"error"')) { j = JSON.parse(txt); break }
       await sleep(5000 * (t + 1))
     }
     if (!j) { console.log('RATE', id); continue }

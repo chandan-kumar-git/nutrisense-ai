@@ -3547,5 +3547,295 @@
   "tags": [
    "sugary"
   ]
+ },
+ {
+  "id": "dal_makhani",
+  "name": "Dal Makhani",
+  "category": "main",
+  "grams": 180,
+  "serving": "1 bowl",
+  "n": {
+   "kcal": 133,
+   "protein": 6,
+   "carbs": 14,
+   "fat": 5.5,
+   "fiber": 4.1,
+   "iron": 2.2,
+   "calcium": 37,
+   "vitD": null,
+   "b12": null,
+   "vitC": 5,
+   "folate": 38,
+   "zinc": 0.9,
+   "magnesium": 49,
+   "omega3": null
+  },
+  "diet": "veg",
+  "allergens": [
+   "dairy"
+  ],
+  "color": "#7A4A32",
+  "tags": [
+   "indian",
+   "lentil"
+  ],
+  "source": "INDB OSR139"
+ },
+ {
+  "id": "kadai_paneer",
+  "name": "Kadai Paneer",
+  "category": "main",
+  "grams": 180,
+  "serving": "1 bowl",
+  "n": {
+   "kcal": 194,
+   "protein": 7.8,
+   "carbs": 13,
+   "fat": 12.3,
+   "fiber": 3.7,
+   "iron": 1.2,
+   "calcium": 165,
+   "vitD": null,
+   "b12": null,
+   "vitC": 49,
+   "folate": 66,
+   "zinc": 1.2,
+   "magnesium": 40,
+   "omega3": null
+  },
+  "diet": "veg",
+  "allergens": [
+   "dairy"
+  ],
+  "color": "#D9713A",
+  "tags": [
+   "indian",
+   "paneer"
+  ],
+  "source": "INDB ASC226"
+ },
+ {
+  "id": "aloo_sabzi",
+  "name": "Aloo Sabzi",
+  "category": "main",
+  "grams": 150,
+  "serving": "1 bowl",
+  "n": {
+   "kcal": 134,
+   "protein": 2.3,
+   "carbs": 16,
+   "fat": 6.7,
+   "fiber": 3.6,
+   "iron": 1.5,
+   "calcium": 36,
+   "vitD": null,
+   "b12": null,
+   "vitC": 31,
+   "folate": 26,
+   "zinc": 0.5,
+   "magnesium": 38,
+   "omega3": null
+  },
+  "diet": "vegan",
+  "allergens": [],
+  "color": "#E3B74A",
+  "tags": [
+   "indian"
+  ],
+  "source": "INDB BFP239"
+ },
+ {
+  "id": "naan",
+  "name": "Naan",
+  "category": "staple",
+  "grams": 90,
+  "serving": "1 naan",
+  "n": {
+   "kcal": 258,
+   "protein": 7.2,
+   "carbs": 47,
+   "fat": 4.5,
+   "fiber": 1.7,
+   "iron": 1.2,
+   "calcium": 79,
+   "vitD": null,
+   "b12": null,
+   "vitC": 0,
+   "folate": 13,
+   "zinc": 0.7,
+   "magnesium": 25,
+   "omega3": null
+  },
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "dairy"
+  ],
+  "color": "#EBD3A2",
+  "tags": [
+   "indian"
+  ],
+  "source": "INDB ASC142"
+ },
+ {
+  "id": "kathi_roll",
+  "name": "Paneer Kathi Roll",
+  "category": "snack",
+  "grams": 150,
+  "serving": "1 roll",
+  "n": {
+   "kcal": 429,
+   "protein": 10.4,
+   "carbs": 30,
+   "fat": 29.3,
+   "fiber": 3.6,
+   "iron": 2.1,
+   "calcium": 152,
+   "vitD": null,
+   "b12": null,
+   "vitC": 19,
+   "folate": 55,
+   "zinc": 1.6,
+   "magnesium": 44,
+   "omega3": null
+  },
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "dairy"
+  ],
+  "color": "#D8A05A",
+  "tags": [
+   "indian"
+  ],
+  "source": "INDB ASC149"
+ },
+ {
+  "id": "mutton_kebab",
+  "name": "Mutton Seekh Kebab",
+  "category": "main",
+  "grams": 120,
+  "serving": "3 pieces",
+  "n": {
+   "kcal": 161,
+   "protein": 13.5,
+   "carbs": 4,
+   "fat": 10.1,
+   "fiber": 2.3,
+   "iron": 2.6,
+   "calcium": 141,
+   "vitD": null,
+   "b12": null,
+   "vitC": 11,
+   "folate": 14,
+   "zinc": 0.3,
+   "magnesium": 24,
+   "omega3": null
+  },
+  "diet": "nonveg",
+  "allergens": [],
+  "color": "#8C5232",
+  "tags": [
+   "indian",
+   "high-protein"
+  ],
+  "source": "INDB BFP199"
+ },
+ {
+  "id": "green_chutney",
+  "name": "Green Chutney",
+  "category": "side",
+  "grams": 30,
+  "serving": "2 tbsp",
+  "n": {
+   "kcal": 24,
+   "protein": 1.6,
+   "carbs": 3,
+   "fat": 0.5,
+   "fiber": 1.8,
+   "iron": 1.4,
+   "calcium": 34,
+   "vitD": null,
+   "b12": null,
+   "vitC": 9,
+   "folate": 19,
+   "zinc": 0.3,
+   "magnesium": 22,
+   "omega3": null
+  },
+  "diet": "vegan",
+  "allergens": [],
+  "color": "#6FA04A",
+  "tags": [
+   "indian"
+  ],
+  "source": "INDB OSR098"
+ },
+ {
+  "id": "ras_malai",
+  "name": "Ras Malai (2)",
+  "category": "dessert",
+  "grams": 120,
+  "serving": "2 pieces",
+  "n": {
+   "kcal": 163,
+   "protein": 1.9,
+   "carbs": 35,
+   "fat": 2.5,
+   "fiber": 0.1,
+   "iron": 0.2,
+   "calcium": 75,
+   "vitD": null,
+   "b12": null,
+   "vitC": 1,
+   "folate": 4,
+   "zinc": 0.3,
+   "magnesium": 7,
+   "omega3": null
+  },
+  "diet": "veg",
+  "allergens": [
+   "dairy"
+  ],
+  "color": "#F6E7B4",
+  "tags": [
+   "indian",
+   "sugary"
+  ],
+  "source": "INDB BFP393"
+ },
+ {
+  "id": "kulfi",
+  "name": "Kulfi",
+  "category": "dessert",
+  "grams": 80,
+  "serving": "1 stick",
+  "n": {
+   "kcal": 79,
+   "protein": 2.6,
+   "carbs": 9,
+   "fat": 3.8,
+   "fiber": 0.1,
+   "iron": 0.2,
+   "calcium": 89,
+   "vitD": null,
+   "b12": null,
+   "vitC": 1,
+   "folate": 6,
+   "zinc": 0.3,
+   "magnesium": 9,
+   "omega3": null
+  },
+  "diet": "veg",
+  "allergens": [
+   "dairy",
+   "nuts"
+  ],
+  "color": "#F0DFB8",
+  "tags": [
+   "indian",
+   "sugary"
+  ],
+  "source": "INDB ASC321"
  }
 ]

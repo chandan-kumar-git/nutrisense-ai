@@ -2,7 +2,7 @@ import { MEAL_BY_ID } from './meals'
 import { fitsDiet } from '../engine/nutrition'
 import { rng } from '../engine/recommend'
 
-// Typical "before the app" eating pattern used to seed a realistic history.
+// SAMPLE DATA for the demo profile only. Entries carry sample: true, the app labels them, and they can be removed.
 // Deliberately light on iron, vitamin D and B12, which is the common pattern
 // in Indian vegetarian diets and gives the gap analysis something real to find.
 const HABITS = {
@@ -60,11 +60,11 @@ export function seedHistory(profile, days = 13) {
       const scale = [0.75, 1, 1, 1, 1.25][Math.floor(r() * 5)]
       entries.push(...mealToEntries(meal, slot, { scale, time: TIMES[slot], source: r() < 0.55 ? 'scan' : 'manual' }))
     }
-    logs[key] = entries
+    logs[key] = entries.map((e) => ({ ...e, sample: true }))
   }
   // today: breakfast already logged so the dashboard has something to show
   const bOpts = HABITS.breakfast.map((id) => MEAL_BY_ID[id]).filter((m) => fitsDiet(m, profile))
-  logs[dateKey(today)] = mealToEntries(bOpts[0], 'breakfast', { time: '08:30', source: 'scan' })
+  logs[dateKey(today)] = mealToEntries(bOpts[0], 'breakfast', { time: '08:30', source: 'scan' }).map((e) => ({ ...e, sample: true }))
   return logs
 }
 
@@ -87,19 +87,5 @@ export function seedWeights(profile) {
     out.push({ date: dateKey(addDays(today, -w * 7)), kg: Math.round(kg * 10) / 10 })
   }
   out[out.length - 1].kg = profile.weightKg
-  return out
-}
-
-// Long-range synthetic trend (for Month / Year views beyond the logged history).
-export function syntheticSeries(targets, count, seed, { improve = true } = {}) {
-  const r = rng(seed)
-  const out = []
-  for (let i = 0; i < count; i++) {
-    const t = i / Math.max(1, count - 1)
-    const base = improve ? 58 + t * 18 : 70
-    const score = Math.round(Math.max(35, Math.min(96, base + (r() - 0.5) * 18)))
-    const kcal = Math.round(targets.kcal * (0.82 + r() * 0.36))
-    out.push({ score, kcal, protein: Math.round(targets.protein * (0.6 + r() * 0.5)), iron: Math.round(35 + t * 25 + r() * 20) })
-  }
   return out
 }

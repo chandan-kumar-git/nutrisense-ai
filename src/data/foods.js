@@ -1,5 +1,7 @@
-// Food knowledge base. Values are per one serving and approximate, compiled from
-// IFCT 2017 (NIN, India) and USDA FoodData Central reference values.
+// Food knowledge base. Values are per one serving and approximate. The first 116 were compiled from
+// IFCT 2017 (NIN, India) and USDA reference values without recording which entry each came from;
+// ml/data/knowledge_base/source_check.json compares them with a published databank where one exists.
+// Rows that end with 'INDB …' are computed directly from that databank entry.
 // n = [kcal, protein g, carbs g, fat g, fiber g, iron mg, calcium mg, vitamin D µg,
 //      B12 µg, vitamin C mg, folate µg, zinc mg, magnesium mg, omega-3 g]
 
@@ -136,15 +138,32 @@ const RAW = [
   ['gulab_jamun', 'Gulab Jamun (2)', 'dessert', 80, '2 pieces', [300, 4, 46, 12, 0.5, 0.6, 80, 0, 0.2, 0, 5, 0.3, 10, 0], 'veg', ['dairy', 'gluten'], '#8C3B24', ['sugary']],
   ['kheer', 'Rice Kheer', 'dessert', 150, '1 bowl', [250, 7, 38, 8, 0.5, 0.3, 220, 0.3, 0.6, 1, 10, 0.8, 25, 0], 'veg', ['dairy', 'nuts'], '#F7EED8', ['sugary']],
   ['ice_cream', 'Ice Cream (1 scoop)', 'dessert', 70, '1 scoop', [140, 2.5, 16, 7, 0.5, 0.1, 90, 0.1, 0.3, 0, 5, 0.4, 10, 0], 'veg', ['dairy'], '#F6D9E2', ['sugary']],
+  // ---------- values computed from the Indian Nutrient Databank (per 100 g × serving) ----------
+  // null = not known: the databank has no B12 or omega-3, and its vitamin D for vegetables is not credible.
+  ['dal_makhani', 'Dal Makhani', 'main', 180, '1 bowl', [133, 6, 14, 5.5, 4.1, 2.2, 37, null, null, 5, 38, 0.9, 49, null], 'veg', ['dairy'], '#7A4A32', ['indian', 'lentil'], 'INDB OSR139'],
+  ['kadai_paneer', 'Kadai Paneer', 'main', 180, '1 bowl', [194, 7.8, 13, 12.3, 3.7, 1.2, 165, null, null, 49, 66, 1.2, 40, null], 'veg', ['dairy'], '#D9713A', ['indian', 'paneer'], 'INDB ASC226'],
+  ['aloo_sabzi', 'Aloo Sabzi', 'main', 150, '1 bowl', [134, 2.3, 16, 6.7, 3.6, 1.5, 36, null, null, 31, 26, 0.5, 38, null], 'vegan', [], '#E3B74A', ['indian'], 'INDB BFP239'],
+  ['naan', 'Naan', 'staple', 90, '1 naan', [258, 7.2, 47, 4.5, 1.7, 1.2, 79, null, null, 0, 13, 0.7, 25, null], 'veg', ['gluten', 'dairy'], '#EBD3A2', ['indian'], 'INDB ASC142'],
+  ['kathi_roll', 'Paneer Kathi Roll', 'snack', 150, '1 roll', [429, 10.4, 30, 29.3, 3.6, 2.1, 152, null, null, 19, 55, 1.6, 44, null], 'veg', ['gluten', 'dairy'], '#D8A05A', ['indian'], 'INDB ASC149'],
+  ['mutton_kebab', 'Mutton Seekh Kebab', 'main', 120, '3 pieces', [161, 13.5, 4, 10.1, 2.3, 2.6, 141, null, null, 11, 14, 0.3, 24, null], 'nonveg', [], '#8C5232', ['indian', 'high-protein'], 'INDB BFP199'],
+  ['green_chutney', 'Green Chutney', 'side', 30, '2 tbsp', [24, 1.6, 3, 0.5, 1.8, 1.4, 34, null, null, 9, 19, 0.3, 22, null], 'vegan', [], '#6FA04A', ['indian'], 'INDB OSR098'],
+  ['ras_malai', 'Ras Malai (2)', 'dessert', 120, '2 pieces', [163, 1.9, 35, 2.5, 0.1, 0.2, 75, null, null, 1, 4, 0.3, 7, null], 'veg', ['dairy'], '#F6E7B4', ['indian', 'sugary'], 'INDB BFP393'],
+  ['kulfi', 'Kulfi', 'dessert', 80, '1 stick', [79, 2.6, 9, 3.8, 0.1, 0.2, 89, null, null, 1, 6, 0.3, 9, null], 'veg', ['dairy', 'nuts'], '#F0DFB8', ['indian', 'sugary'], 'INDB ASC321'],
 ]
 
-export const FOODS = RAW.map(([id, name, category, grams, serving, n, diet, allergens, color, tags]) => {
+export const FOODS = RAW.map(([id, name, category, grams, serving, n, diet, allergens, color, tags, source]) => {
   const nutrients = {}
   KEYS.forEach((k, i) => { nutrients[k] = n[i] })
-  return { id, name, category, grams, serving, n: nutrients, diet, allergens, color, tags }
+  return { id, name, category, grams, serving, n: nutrients, diet, allergens, color, tags, source }
 })
 
 export const FOOD_BY_ID = Object.fromEntries(FOODS.map((f) => [f.id, f]))
+
+// Packaged products the user scanned. They live in the user's own data, and are added to the lookup
+// table so the diary can total them. They are never used for suggestions.
+export function registerCustomFoods(map) {
+  Object.assign(FOOD_BY_ID, map)
+}
 
 export const CATEGORIES = [
   { id: 'all', label: 'All' },

@@ -59,6 +59,7 @@ export default function Coach() {
       water: N.water,
       turn: chat.length,
       allowHinglish: state.settings.hinglish,
+      noData: N.daysLogged === 0,
       lastOffer: lastAi?.offer,
       lastIntent: lastAi?.intent,
       lastUserText: lastAi?.query,
@@ -87,7 +88,6 @@ export default function Coach() {
     const items = card.kind === 'meal' ? MEAL_BY_ID[card.id].items : [{ foodId: card.id, servings: 1 }]
     const slot = slotForNow()
     dispatch({ type: 'ADD_ENTRIES', date: todayKey(), entries: mealToEntries({ name: card.title, items }, slot, { source: 'plan', name: card.title }) })
-    api.track('logs', `+ ${card.title} (from coach)`)
     showToast(`${card.title} added to ${slot}`)
   }
 
@@ -115,7 +115,7 @@ export default function Coach() {
             </div>
             <div>
               <div className="bold small">NutriSense Coach</div>
-              <div className="tiny" style={{ color: 'var(--leaf-deep)', fontWeight: 700 }}>{busy ? 'typing…' : 'online'}</div>
+              <div className="tiny" style={{ color: 'var(--leaf-deep)', fontWeight: 700 }}>{busy ? 'thinking…' : 'rule-based · works offline'}</div>
             </div>
           </div>
         )}
@@ -143,9 +143,13 @@ export default function Coach() {
               <span className="chip soft">{state.profile.diet === 'veg' ? 'Vegetarian' : state.profile.diet === 'vegan' ? 'Vegan' : state.profile.diet === 'egg' ? 'Eggetarian' : 'Non-veg'}</span>
               <span className="chip soft">{N.targets.kcal} kcal goal</span>
               <span className="chip soft">{N.remaining} kcal left</span>
-              <span className="chip" style={{ background: 'var(--coral-soft)' }}>
-                {N.gaps[0].label} {N.gaps[0].pct}%
-              </span>
+              {N.daysLogged > 0 ? (
+                <span className="chip" style={{ background: 'var(--coral-soft)' }}>
+                  {N.gaps[0].label} {N.gaps[0].pct}%
+                </span>
+              ) : (
+                <span className="chip soft">No meals logged yet</span>
+              )}
             </div>
           </div>
         </div>

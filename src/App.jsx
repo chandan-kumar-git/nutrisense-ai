@@ -8,6 +8,7 @@ import Onboarding from './screens/Onboarding'
 import Home from './screens/Home'
 const Scan = lazy(() => import('./screens/Scan'))
 const MealDetails = lazy(() => import('./screens/MealDetails'))
+const Product = lazy(() => import('./screens/Product'))
 const Diary = lazy(() => import('./screens/Diary'))
 const AddFood = lazy(() => import('./screens/AddFood'))
 const Progress = lazy(() => import('./screens/Progress'))
@@ -25,7 +26,7 @@ const CalorieGoal = lazy(() => import('./screens/CalorieGoal'))
 const PIPELINE = [
   { n: 1, t: 'User input', d: 'Age, body, activity, diet, habits, meals', routes: ['/welcome', '/profile', '/profile/edit', '/diary', '/add'] },
   { n: 2, t: 'Preprocessing', d: 'Clean, normalise, encode, resize images', routes: ['/scan'] },
-  { n: 3, t: 'AI / deep learning', d: 'Food recognition + requirement patterns', routes: ['/scan', '/how-it-works'] },
+  { n: 3, t: 'AI / deep learning', d: 'On-device food recognition', routes: ['/scan', '/how-it-works'] },
   { n: 4, t: 'Requirement + gap analysis', d: 'Adequate · needs attention · higher priority', routes: ['/nutrients', '/progress'] },
   { n: 5, t: 'Recommendation engine', d: 'Knowledge base + preferences + constraints', routes: ['/plan', '/coach'] },
   { n: 6, t: 'Personalised output', d: 'What, why, food sources, meal ideas', routes: ['/', '/meal', '/food', '/coach'] },
@@ -97,17 +98,17 @@ function RightPanel() {
       </div>
       <div className="side-card">
         <div className="between">
-          <div className="side-label">Backend calls</div>
-          <span className="tiny muted">mock FastAPI</span>
+          <div className="side-label">What just ran</div>
+          <span className="tiny muted">real timings</span>
         </div>
         <div className="api-log">
-          {log.length === 0 && <div className="tiny muted" style={{ padding: '6px 2px' }}>Scan a meal or ask the coach to see requests here.</div>}
+          {log.length === 0 && <div className="tiny muted" style={{ padding: '6px 2px' }}>Scan a meal or ask the coach to see it here.</div>}
           {log.slice(0, 6).map((l) => (
             <div key={l.id} className="api-row">
-              <span className="m">{l.method}</span>
-              <span className="p">{l.path}</span>
+              <span className="m">{l.where}</span>
+              <span className="p">{l.what}</span>
               <span className="s">
-                {l.status} · {l.ms}ms
+                {l.ok ? '' : 'failed · '}{l.ms} ms
               </span>
               {l.note && <span className="n">{l.note}</span>}
             </div>
@@ -115,11 +116,11 @@ function RightPanel() {
         </div>
       </div>
       <div className="side-card">
-        <div className="side-label">Demo session</div>
+        <div className="side-label">This session</div>
         <p style={{ marginTop: 6 }}>
           {state.onboarded ? (
             <>
-              Signed in as <b>{state.profile.name}</b> · {Object.keys(state.logs).length} days logged · {state.scanCount} scans
+              Profile: <b>{state.profile.name}</b> · {Object.keys(state.logs).length} day{Object.keys(state.logs).length === 1 ? '' : 's'} logged · {state.scanCount} scan{state.scanCount === 1 ? '' : 's'}
             </>
           ) : (
             'No profile yet. Complete onboarding.'
@@ -133,7 +134,7 @@ function RightPanel() {
             nav('/welcome')
           }}
         >
-          <RotateCcw size={14} /> Reset demo
+          <RotateCcw size={14} /> Erase and start over
         </button>
       </div>
     </aside>
@@ -166,13 +167,14 @@ function StatusBar() {
 function Guard({ children }) {
   const { state } = useApp()
   if (!state.onboarded) return <Navigate to="/welcome" replace />
+  if (!state.consent?.processing) return <Navigate to="/privacy" replace />
   return children
 }
 
 function PhoneApp() {
   const { pathname } = useLocation()
   const { state } = useApp()
-  const showNav = state.onboarded && NAV_ROUTES.includes(pathname)
+  const showNav = state.onboarded && state.consent?.processing && NAV_ROUTES.includes(pathname)
   return (
     <div className="phone">
       <div className="phone-inner">
@@ -186,6 +188,7 @@ function PhoneApp() {
               <Route path="/welcome" element={state.onboarded ? <Navigate to="/" replace /> : <Onboarding />} />
               <Route path="/" element={<Guard><Home /></Guard>} />
               <Route path="/scan" element={<Guard><Scan /></Guard>} />
+              <Route path="/product/:code" element={<Guard><Product /></Guard>} />
               <Route path="/meal" element={<Guard><MealDetails source="scan" /></Guard>} />
               <Route path="/meal/:mealId" element={<Guard><MealDetails source="meal" /></Guard>} />
               <Route path="/food/:foodId" element={<Guard><MealDetails source="food" /></Guard>} />

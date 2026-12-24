@@ -1,29 +1,43 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Zap, ZapOff, Apple, ScanBarcode, Tag, Images, Check, X, Camera, CameraOff, Loader2, ArrowRight, RotateCcw, ScanSearch } from 'lucide-react'
-import { useApp, useNutrition, useToast, todayKey } from '../store/AppStore'
-import { FoodImg, foodPhoto, mainFoodId } from '../components/ui'
-import { api } from '../services/api'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, Zap, ZapOff, Apple, ScanBarcode, Tag, Images, Check, X, Camera, CameraOff, Loader2, ArrowRight, RotateCcw, ScanSearch, Search} from 'lucide-react'
+import { useApp, useToast, todayKey } from '../store/AppStore'
+import { FoodImg, Stepper } from '../components/ui'
+import { api, STAGES } from '../services/api'
+import { watchBarcode, validBarcode } from '../engine/barcode'
+import { trafficLights, LIGHT_LABEL } from '../engine/labelParse'
+import { productFood } from '../services/products'
+import { keepPhoto } from '../services/photo'
 import { FOOD_BY_ID } from '../data/foods'
-import { MEAL_BY_ID } from '../data/meals'
-import { fmt, sumItems } from '../engine/nutrition'
+import { fmt, fitsDiet } from '../engine/nutrition'
 import { slotForNow } from '../engine/recommend'
-import { pickScenario } from '../engine/detector'
 import { mealToEntries } from '../data/history'
 
-const VERDICT = { good: ['Good pick', '#e6f6d6', '#2f6b17'], ok: ['Okay in moderation', '#fff0dc', '#94530f'], limit: ['Limit this', '#fde1de', '#9f2a21'] }
+const VERDICT = { good: ['Nothing high', '#e6f6d6', '#2f6b17'], ok: ['One thing high', '#fff0dc', '#94530f'], limit: ['Limit this', '#fde1de', '#9f2a21'] }
+const HINT = { food: 'Fill the frame with one dish', barcode: 'Point at the barcode', label: 'Fill the frame with the nutrition table' }
+const LABEL_FIELDS = [['kcal', 'Energy', 'kcal'], ['protein', 'Protein', 'g'], ['carbs', 'Carbs', 'g'], ['sugar', 'Sugar', 'g'], ['fat', 'Fat', 'g'], ['satFat', 'Sat. fat', 'g'], ['fiber', 'Fiber', 'g'], ['sodium', 'Sodium', 'mg']]
+const plain = (s) => s.replace(/\s*\(.*\)/, '')
+const pct = (v) => `${Math.round(v * 100)}%`
+
+// Variants that fit the user's diet come first.
+function variants(pick, profile) {
+  return [...pick.foods].sort((a, b) => fitsDiet(FOOD_BY_ID[b], profile) - fitsDiet(FOOD_BY_ID[a], profile))
+}
 
 export default function Scan() {
   const nav = useNavigate()
+  const [sp] = useSearchParams()
+  const teachCode = sp.get('code') // arrived from a product the app doesn't know: the label will be saved for it
   const { state, dispatch } = useApp()
   const { showToast } = useToast()
-  const N = useNutrition()
-  const [mode, setMode] = useState('food')
-  const [phase, setPhase] = useState('idle')
-  const [stage, setStage] = useState(-1)
-  const [det, setDet] = useState(null)
-  const [product, setProduct] = useState(null)
+  const [mode, setMode] = useState(['barcode', 'label'].includes(sp.get('mode')) ? sp.get('mode') : 'food')
+  const [phase, setPhase] = useState('idle') // idle | working | dish | unsure | nofood | missing | label | failed
+  const [stage, setStage] = useState(0)
+  const [scan, setScan] = useState(null)
+  const [pick, setPick] = useState(null)
+  const [foodId, setFoodId] = useState(null)
   const [label, setLabel] = useState(null)
+  const [grams, setGrams] = useState(100)
   const [photo, setPhoto] = useState(null)
   const [flash, setFlash] = useState(false)
   const [live, setLive] = useState(false)
@@ -31,28 +45,39 @@ export default function Scan() {
   const videoRef = useRef(null)
   const streamRef = useRef(null)
   const fileRef = useRef(null)
-  const counter = useRef(state.scanCount)
+  const alive = useRef(true)
 
-  // The plate "in front of the camera" when no live feed or upload is used.
-  const preview = useMemo(() => {
-    const s = pickScenario({ scanIndex: counter.current, profile: state.profile })
-    return foodPhoto(mainFoodId(MEAL_BY_ID[s.mealId].items))
-  }, [state.profile, det]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Open the camera as soon as the scanner opens, like a normal camera app.
   useEffect(() => {
-    startCamera(true)
-    return () => stopCamera()
+    alive.current = true
+    startCamera()
+    api.warmUp()
+    return () => {
+      alive.current = false
+      stopCamera()
+    }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function startCamera(quiet = false) {
+  // In barcode mode the camera is watched continuously; no shutter needed.
+  useEffect(() => {
+    if (mode !== 'barcode' || !live || phase !== 'idle') return
+    return watchBarcode(() => videoRef.current, (c) => {
+      navigator.vibrate?.(40)
+      findProduct(c)
+    })
+  }, [mode, live, phase]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function startCamera() {
     if (streamRef.current) return
     if (!navigator.mediaDevices?.getUserMedia) {
-      setCamMsg('Camera not supported here. Showing a sample plate.')
+      setCamMsg('No camera here. Choose a photo from your library.')
       return
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false })
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
+      if (!alive.current) {
+        stream.getTracks().forEach((t) => t.stop())
+        return
+      }
       streamRef.current = stream
       setLive(true)
       setPhoto(null)
@@ -60,129 +85,151 @@ export default function Scan() {
       requestAnimationFrame(() => {
         if (videoRef.current) videoRef.current.srcObject = stream
       })
-    } catch {
-      setCamMsg('Camera permission denied. Showing a sample plate.')
-      if (!quiet) showToast('Allow camera access to scan your own plate', 'info')
+    } catch (e) {
+      setCamMsg(e.name === 'NotAllowedError' ? 'Camera permission is off. Allow it, or choose a photo from your library.' : 'No camera found. Choose a photo from your library.')
     }
-  }
-
-  async function toggleTorch() {
-    const next = !flash
-    setFlash(next)
-    const track = streamRef.current?.getVideoTracks()[0]
-    try {
-      if (track?.getCapabilities?.().torch) await track.applyConstraints({ advanced: [{ torch: next }] })
-    } catch {
-      /* torch not supported: the button still brightens the preview */
-    }
-  }
-
-  function retake() {
-    reset()
-    setPhoto(null)
-    startCamera(true)
   }
 
   function stopCamera() {
     streamRef.current?.getTracks().forEach((t) => t.stop())
     streamRef.current = null
     setLive(false)
+    setFlash(false)
   }
 
-  function captureFrame() {
-    const v = videoRef.current
-    if (!v || !v.videoWidth) return null
-    const c = document.createElement('canvas')
-    c.width = 720
-    c.height = Math.round((720 * v.videoHeight) / v.videoWidth)
-    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height)
-    return c.toDataURL('image/jpeg', 0.82)
+  async function toggleTorch() {
+    const track = streamRef.current?.getVideoTracks()[0]
+    if (!track?.getCapabilities?.().torch) {
+      showToast('This camera has no flash', 'info')
+      return
+    }
+    await track.applyConstraints({ advanced: [{ torch: !flash }] }).then(() => setFlash(!flash)).catch(() => showToast('Couldn’t switch the flash', 'info'))
   }
 
   function reset() {
     setPhase('idle')
-    setStage(-1)
-    setDet(null)
-    setProduct(null)
+    setScan(null)
+    setPick(null)
     setLabel(null)
   }
 
-  async function shoot(nameHint = '', m = mode, opts = {}) {
-    if (phase === 'scanning') return
-    let image = opts.image || photo
-    if (live) {
-      const v = videoRef.current
-      for (let i = 0; i < 20 && v && v.videoWidth < 32; i++) await new Promise((r) => setTimeout(r, 50))
-      const shot = captureFrame()
-      if (shot) {
-        setPhoto(shot)
-        image = shot
-      }
-      stopCamera()
+  function retake() {
+    reset()
+    setPhoto(null)
+    startCamera()
+  }
+
+  function captureFrame() {
+    const v = videoRef.current
+    if (!v?.videoWidth) return null
+    const c = document.createElement('canvas')
+    c.width = v.videoWidth
+    c.height = v.videoHeight
+    c.getContext('2d').drawImage(v, 0, 0)
+    return c.toDataURL('image/jpeg', 0.92)
+  }
+
+  function shoot() {
+    const shot = live ? captureFrame() : photo
+    if (!shot) {
+      if (!live) fileRef.current?.click()
+      return
     }
-    setDet(null)
-    setProduct(null)
-    setLabel(null)
-    setPhase('scanning')
-    const idx = counter.current++
-    if (m === 'food') {
-      const d = await api.detectFood({ scanIndex: idx, fileName: nameHint, image, force: opts.force, profile: state.profile, onStage: setStage })
-      if (d.noFood) {
-        setPhase('nofood')
-        return
+    analyse(shot)
+  }
+
+  async function analyse(image, m = mode) {
+    setPhoto(image)
+    stopCamera()
+    setPhase('working')
+    setStage(0)
+    try {
+      if (m === 'food') {
+        const r = await api.detectFood(image, setStage)
+        if (!alive.current) return
+        setScan(r)
+        if (r.status === 'none') setPhase('nofood')
+        else if (r.status === 'unsure') setPhase('unsure')
+        else choose(r.picks[0])
+      } else if (m === 'barcode') {
+        const c = await api.findBarcode(image)
+        if (!alive.current) return
+        if (c) findProduct(c)
+        else {
+          setPhase('missing')
+        }
+      } else {
+        const l = await api.readLabel(image)
+        if (!alive.current) return
+        setLabel({ ...l, name: sp.get('name') || '' })
+        setGrams(l.serving || l.per || 100)
+        setPhase('label')
       }
-      setStage(api.PIPELINE.length)
-      setDet(d)
-      dispatch({ type: 'SCAN_DONE', detection: d })
-    } else if (m === 'barcode') {
-      setProduct(await api.scanBarcode(idx))
-    } else {
-      setLabel(await api.readLabel(idx))
+    } catch {
+      if (alive.current) setPhase('failed')
     }
-    setPhase('result')
+  }
+
+  function choose(p) {
+    setPick(p)
+    setFoodId(variants(p, state.profile)[0] || null)
+    setPhase('dish')
+  }
+
+  // The product page shows what is known, or how to teach the app a new one.
+  function findProduct(c) {
+    stopCamera()
+    nav(`/product/${c}`, { replace: true })
   }
 
   function onFile(e) {
     const f = e.target.files?.[0]
-    if (!f) return
-    stopCamera()
-    setMode('food')
-    const reader = new FileReader()
-    reader.onload = () => {
-      setPhoto(reader.result)
-      setTimeout(() => shoot(f.name, 'food', { image: reader.result }), 120)
-    }
-    reader.readAsDataURL(f)
     e.target.value = ''
+    if (!f) return
+    reset()
+    const reader = new FileReader()
+    reader.onload = () => analyse(reader.result)
+    reader.readAsDataURL(f)
   }
 
-  function acceptFood() {
-    dispatch({ type: 'SET_DETECTION', detection: { ...det, photo } })
+  function acceptDish() {
+    const id = `scan_${Date.now()}`
+    keepPhoto(id, photo)
+    dispatch({ type: 'SCAN_DONE', detection: { id, name: plain(FOOD_BY_ID[foodId].name), conf: pick.conf, items: [{ foodId, servings: 1 }] } })
     nav('/meal')
   }
 
-  function acceptProduct() {
+  function logFood(food, source) {
     const slot = slotForNow()
-    dispatch({ type: 'ADD_ENTRIES', date: todayKey(), entries: mealToEntries({ name: product.name, items: [{ foodId: product.foodId, servings: product.servings }] }, slot, { source: 'barcode', name: product.name }) })
-    api.track('logs', `+ ${product.name}`)
+    dispatch({ type: 'ADD_CUSTOM_FOOD', food })
+    dispatch({ type: 'ADD_ENTRIES', date: todayKey(), entries: mealToEntries({ name: food.name, items: [{ foodId: food.id, servings: 1 }] }, slot, { source, name: food.name }) })
     showToast(`Added to ${slot}`)
-    reset()
+    nav('/diary')
+  }
+
+  const labelReady = label && label.values.kcal != null && label.per > 0
+  const labelPer100 = () => Object.fromEntries(Object.entries(label.values).map(([k, v]) => [k, v == null || !label.per ? null : (v * 100) / label.per]))
+  const acceptLabel = () => {
+    const values = labelPer100()
+    const p = { code: teachCode || undefined, name: label.name.trim() || 'Packaged food', unit: label.unit, values, source: 'Read from the label' }
+    if (teachCode) dispatch({ type: 'SAVE_PRODUCT', product: { ...p, brand: '', quantity: '', serving: grams, servingKnown: true, usable: true, diet: 'unknown', allergens: [], category: '', nutriscore: null, image: null, mine: true, warning: null, ...trafficLights(values, label.unit) } })
+    logFood(productFood(p, grams), 'label')
   }
 
   const changeMode = (m) => {
     setMode(m)
     reset()
-    if (m !== 'food') stopCamera()
+    setPhoto(null)
+    startCamera()
   }
 
-  const totals = det ? sumItems(det.items) : null
-  const pTotals = product ? sumItems([{ foodId: product.foodId, servings: product.servings }]) : null
-  const bgSrc = photo || (det ? foodPhoto(mainFoodId(det.items)) : preview)
-  const dim = mode !== 'food'
+  const food = foodId && FOOD_BY_ID[foodId]
+  const busy = phase === 'working'
+  const lights = label ? trafficLights(labelPer100(), label.unit) : null
 
   return (
     <div className="scanner">
-      {mode === 'food' && live ? <video ref={videoRef} className="bg" autoPlay playsInline muted /> : <img className={`bg ${phase === 'scanning' ? 'zoom' : ''}`} src={bgSrc} alt="" style={{ filter: dim ? 'blur(14px) brightness(.55)' : flash ? 'brightness(1.12)' : undefined }} />}
+      {live ? <video ref={videoRef} className="bg" autoPlay playsInline muted /> : photo ? <img className={`bg ${busy ? 'zoom' : ''}`} src={photo} alt="Your photo" /> : <div className="bg" />}
       <div className="shade" />
 
       <div className="bar-top">
@@ -192,66 +239,51 @@ export default function Scan() {
         <span className="title-sm" style={{ color: '#fff' }}>
           Scanner
         </span>
-        <button className="icon-btn" aria-label={live ? 'Stop camera' : 'Start camera'} onClick={live ? stopCamera : () => { reset(); setPhoto(null); startCamera() }} disabled={mode !== 'food' || phase === 'scanning'}>
+        <button className="icon-btn" aria-label={live ? 'Stop camera' : 'Start camera'} onClick={live ? stopCamera : retake} disabled={busy}>
           {live ? <CameraOff size={19} /> : <Camera size={19} />}
         </button>
       </div>
 
-      <div className={`frame ${phase === 'scanning' ? 'run' : ''}`}>
-        <i className="tl" />
-        <i className="tr" />
-        <i className="bl" />
-        <i className="br" />
-        {mode === 'food' && phase !== 'result' && (
-          <>
-            <span className="veil" />
-            <span className={`split ${phase === 'scanning' ? 'run' : ''}`} />
-          </>
-        )}
-      </div>
+      {(phase === 'idle' || busy) && (
+        <div className={`frame ${busy ? 'run' : ''}`}>
+          <i className="tl" />
+          <i className="tr" />
+          <i className="bl" />
+          <i className="br" />
+          <span className={`split ${busy || (mode === 'barcode' && live) ? 'run' : ''}`} />
+          {phase === 'idle' && live && <span className="scan-hint">{HINT[mode]}</span>}
+        </div>
+      )}
 
-      {camMsg && !live && mode === 'food' && phase === 'idle' && !photo && (
-        <div className="cam-msg">
-          <span>{camMsg}</span>
-          <button className="chip" onClick={() => startCamera()}>
-            <Camera size={14} /> Retry
+      {camMsg && !live && phase === 'idle' && !photo && (
+        <div className="cam-msg" style={{ flexWrap: 'wrap' }}>
+          <span style={{ flex: '1 1 100%' }}>{camMsg}</span>
+          <button className="chip" onClick={() => fileRef.current?.click()}>
+            <Images size={14} /> Choose photo
+          </button>
+          <button className="chip" onClick={startCamera}>
+            <Camera size={14} /> Retry camera
           </button>
         </div>
       )}
 
-      {mode === 'barcode' && phase !== 'result' && <BarcodeArt />}
-      {mode === 'label' && phase !== 'result' && <LabelArt />}
-
-      {phase === 'result' && det && (
-        <div className="det-list" aria-label="Detected foods">
-          {det.items.map((it, i) => (
-            <div key={i} className="scan-tag" style={{ animationDelay: `${i * 0.12}s` }}>
-              <i />
-              {FOOD_BY_ID[it.foodId].name.replace(/\s*\(.*\)/, '')} · {it.grams} g
-              <span style={{ color: 'var(--muted)', fontWeight: 600 }}>{Math.round(it.conf * 100)}%</span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {phase === 'scanning' && mode === 'food' && (
+      {busy && mode === 'food' && (
         <div className="stages" aria-live="polite">
-          {api.PIPELINE.map((s, i) => (
+          {STAGES.map((s, i) => (
             <div key={s.id} className={`stage ${i === stage ? 'on' : i < stage ? 'done' : ''}`}>
               <span className="sd">{i < stage && <Check size={11} strokeWidth={3} />}</span>
               <span className="grow">{s.label}</span>
-              <span style={{ fontSize: 11, fontWeight: 500, opacity: 0.8 }}>{i <= stage ? s.detail.split('·')[0] : ''}</span>
             </div>
           ))}
         </div>
       )}
-      {phase === 'scanning' && mode !== 'food' && (
-        <div className="stages" style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }}>
-          <Loader2 size={16} className="spin" /> <span className="small bold">{mode === 'barcode' ? 'Looking up product' : 'Reading label with OCR'}</span>
+      {busy && mode !== 'food' && (
+        <div className="stages" style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }} aria-live="polite">
+          <Loader2 size={16} className="spin" /> <span className="small bold">{mode === 'label' ? 'Reading the label' : 'Reading the barcode'}</span>
         </div>
       )}
 
-      {(phase === 'idle' || phase === 'scanning') && (
+      {(phase === 'idle' || busy) && (
         <>
           {phase === 'idle' && (
             <div className="modes" role="tablist" aria-label="Scan mode">
@@ -272,190 +304,245 @@ export default function Scan() {
             </div>
           )}
           <div className="shutter-row">
-            <button className="side-btn" aria-label="Open diary" onClick={() => nav('/diary')}>
-              <Images size={20} />
+            <button className="side-btn" aria-label="Search foods instead" onClick={() => nav('/add')}>
+              <Search size={20} />
             </button>
-            <button className="shutter" aria-label="Capture" onClick={() => shoot()} disabled={phase === 'scanning'}>
+            <button className="shutter" aria-label={live ? 'Capture' : 'Choose a photo'} onClick={shoot} disabled={busy}>
               <span />
             </button>
-            <button className="side-btn" aria-label={flash ? 'Flash on' : 'Flash off'} onClick={toggleTorch}>
+            <button className="side-btn" aria-label={flash ? 'Turn flash off' : 'Turn flash on'} onClick={toggleTorch} disabled={!live}>
               {flash ? <Zap size={20} /> : <ZapOff size={20} />}
             </button>
           </div>
         </>
       )}
-      <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} />
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} aria-label="Photo from library" />
 
       {phase === 'nofood' && (
+        <Message icon={<ScanSearch size={22} />} title="No food found" text="This doesn’t look like food. Fill the frame with your plate and keep it well lit.">
+          <button className="btn btn-light grow" onClick={() => setPhase('unsure')}>It is food</button>
+          <button className="btn btn-primary grow" onClick={retake}><RotateCcw size={17} /> Retake</button>
+        </Message>
+      )}
+
+      {phase === 'failed' && (
+        <Message icon={<ScanSearch size={22} />} title="That didn’t work" text="The photo couldn’t be read. Try another one, or search for the food.">
+          <button className="btn btn-light grow" onClick={() => nav('/add')}>Search</button>
+          <button className="btn btn-primary grow" onClick={retake}><RotateCcw size={17} /> Retake</button>
+        </Message>
+      )}
+
+      {phase === 'unsure' && scan && (
         <div className="result-sheet">
           <div className="grab" />
-          <div className="row" style={{ gap: 14 }}>
-            <span className="list-ic" style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--amber-soft)' }}>
-              <ScanSearch size={22} />
-            </span>
-            <div className="grow">
-              <div className="h3">No plate found</div>
-              <div className="small muted">The frame looks empty or too dark. Fill the frame with your food and keep it well lit.</div>
-            </div>
+          <div>
+            <div className="h3">Which one is it?</div>
+            <div className="small muted">I’m not sure about this photo. These are my closest guesses.</div>
+          </div>
+          <div className="chips">
+            {scan.picks.map((p) => (
+              <button key={p.id} className="chip soft" onClick={() => choose(p)}>
+                {p.name} <span className="muted num">{pct(p.conf)}</span>
+              </button>
+            ))}
           </div>
           <div className="row">
-            <button className="btn btn-light grow" onClick={() => shoot('', 'food', { force: true })}>
-              Analyse anyway
-            </button>
-            <button className="btn btn-primary grow" onClick={retake}>
-              <RotateCcw size={17} /> Retake
-            </button>
+            <button className="btn btn-light grow" onClick={() => nav('/add')}><Search size={17} /> None of these</button>
+            <button className="btn btn-primary grow" onClick={retake}><RotateCcw size={17} /> Retake</button>
           </div>
         </div>
       )}
 
-      {phase === 'result' && det && (
+      {phase === 'dish' && pick && (
         <div className="result-sheet">
           <div className="grab" />
           <div className="row">
             <div className="grow">
-              <div className="h2">{det.name}</div>
-              <div className="small muted semibold">
-                {det.items.length} foods · {Math.round(det.conf * 100)}% match · {det.latencyMs} ms
-              </div>
+              <div className="h2">{pick.name}</div>
+              <div className="small muted semibold num">{pct(pick.conf)} confident · recognised on this device in {scan.ms} ms</div>
             </div>
-            <span className="tag-lime num">{fmt(totals.kcal)} kcal</span>
+            {food && <span className="tag-lime num">{fmt(food.n.kcal)} kcal</span>}
           </div>
-          <div className="grid-3" style={{ gap: 8 }}>
-            {[
-              ['Protein', totals.protein, 'var(--orange)'],
-              ['Carbs', totals.carbs, 'var(--cyan)'],
-              ['Fat', totals.fat, 'var(--leaf)'],
-            ].map(([l, v, c]) => (
-              <div key={l} style={{ background: 'var(--ground)', borderRadius: 18, padding: '10px 12px' }}>
-                <div className="row" style={{ gap: 6 }}>
-                  <i style={{ width: 8, height: 8, borderRadius: 4, background: c }} />
-                  <span className="tiny muted bold">{l}</span>
-                </div>
-                <div className="num" style={{ fontSize: 20, fontWeight: 700 }}>{fmt(v)}g</div>
-              </div>
-            ))}
-          </div>
-          {det.alt?.length > 0 && (
-            <div className="tiny muted">
-              Also considered: {det.alt.map(([n, p]) => `${n} ${Math.round(p * 100)}%`).join(' · ')}
+          {pick.foods.length > 1 && (
+            <div className="chips" role="group" aria-label="Which kind">
+              {variants(pick, state.profile).map((id) => (
+                <button key={id} className={`chip ${foodId === id ? 'dark' : 'soft'}`} aria-pressed={foodId === id} onClick={() => setFoodId(id)}>
+                  {plain(FOOD_BY_ID[id].name)}
+                </button>
+              ))}
+            </div>
+          )}
+          {food ? (
+            <Macros n={food.n} />
+          ) : (
+            <div className="small" style={{ background: '#fff0dc', borderRadius: 14, padding: '10px 12px', lineHeight: 1.45 }}>
+              I recognise {pick.name}, but I don’t have nutrition values I trust for it, so I can’t log it. If it’s packaged, scan its label.
+            </div>
+          )}
+          {scan.picks.length > 1 && (
+            <div className="chips" style={{ alignItems: 'center' }}>
+              <span className="tiny muted semibold">Not right?</span>
+              {scan.picks.filter((p) => p.id !== pick.id).slice(0, 3).map((p) => (
+                <button key={p.id} className="chip line" onClick={() => choose(p)}>{p.name}</button>
+              ))}
             </div>
           )}
           <div className="row">
             <button className="icon-btn ghost" aria-label="Retake photo" onClick={retake}>
               <X size={20} />
             </button>
-            <button className="btn btn-primary grow" onClick={acceptFood}>
-              Review & add <span className="go"><ArrowRight size={18} /></span>
-            </button>
+            {food ? (
+              <button className="btn btn-primary grow" onClick={acceptDish}>
+                Set portion & add <span className="go"><ArrowRight size={18} /></span>
+              </button>
+            ) : (
+              <button className="btn btn-primary grow" onClick={() => nav('/add')}><Search size={17} /> Search foods</button>
+            )}
           </div>
-          <div className="disclaimer">Portion sizes are estimates (±15%). {fmt(N.remaining)} kcal left today.</div>
+          {food && <div className="disclaimer">For {food.serving} (~{food.grams} g). A photo can’t weigh food, so you set the portion next.</div>}
         </div>
       )}
 
-      {phase === 'result' && product && (
-        <div className="result-sheet">
-          <div className="grab" />
-          <div className="row">
-            <FoodImg id={product.foodId} size={64} alt="" />
-            <div className="grow">
-              <div className="h3">{product.name}</div>
-              <div className="small muted">
-                {product.brand} · {product.servingLabel} · {product.code}
-              </div>
-            </div>
-          </div>
-          <div className="between small">
-            {[
-              ['kcal', pTotals.kcal],
-              ['protein', pTotals.protein],
-              ['carbs', pTotals.carbs],
-              ['fat', pTotals.fat],
-            ].map(([l, v]) => (
-              <span key={l} className="muted semibold">
-                <b className="num" style={{ color: 'var(--ink)', fontSize: 20 }}>{fmt(v)}{l === 'kcal' ? '' : 'g'}</b> {l}
-              </span>
-            ))}
-          </div>
-          <div className="row" style={{ alignItems: 'flex-start' }}>
-            <span className="badge" style={{ background: VERDICT[product.verdict][1], color: VERDICT[product.verdict][2] }}>
-              {VERDICT[product.verdict][0]}
-            </span>
-            <span className="small muted">{product.note}</span>
-          </div>
-          <div className="row">
-            <button className="icon-btn ghost" aria-label="Discard" onClick={reset}>
-              <X size={20} />
-            </button>
-            <button className="btn btn-primary grow" onClick={acceptProduct}>
-              Add to {slotForNow()}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {phase === 'result' && label && (
+      {phase === 'missing' && (
         <div className="result-sheet">
           <div className="grab" />
           <div>
-            <div className="h3">{label.name}</div>
-            <div className="small muted">Per {label.per} · extracted by OCR</div>
+            <div className="h3">No barcode found</div>
+            <div className="small muted">Hold the camera steady and closer, or type the number under the bars.</div>
           </div>
+          <CodeForm onSubmit={findProduct} />
+          <div className="row">
+            <button className="btn btn-light grow" onClick={() => nav('/add?tab=packaged')}><Search size={17} /> Search by name</button>
+            <button className="btn btn-primary grow" onClick={retake}><RotateCcw size={17} /> Try again</button>
+          </div>
+        </div>
+      )}
+
+      {phase === 'label' && label && (
+        <div className="result-sheet" style={{ maxHeight: '84%', overflowY: 'auto' }}>
+          <div className="grab" />
+          <div>
+            <div className="h3">{label.found ? 'Check these values' : 'Couldn’t read the table'}</div>
+            <div className="small muted">{label.found ? 'Read from your photo. Compare each number with the pack, orange ones first.' : 'Type the values from the pack, or retake the photo closer and flat.'}</div>
+          </div>
+          {teachCode && <div className="small" style={{ background: 'var(--lime-soft)', borderRadius: 14, padding: '10px 12px' }}>Saved for barcode {teachCode}, so scanning it will work next time.</div>}
+          <input className="input" placeholder="Product name" aria-label="Product name" value={label.name} maxLength={40} onChange={(e) => setLabel({ ...label, name: e.target.value })} />
+          <label className={`label-field ${label.per ? '' : 'check'}`}>
+            <span className="small semibold">{label.per ? 'These values are per' : 'I couldn’t read this: values are per'}</span>
+            <input type="number" inputMode="decimal" min="1" step="any" placeholder="100?" aria-label={`Values are per how many ${label.unit}`} value={label.per ?? ''} onChange={(e) => setLabel({ ...label, per: Number(e.target.value) || null })} />
+            <span className="tiny muted">{label.unit}</span>
+          </label>
           <div className="grid-2" style={{ gap: 8 }}>
-            {[
-              ['Energy', `${label.kcal} kcal`],
-              ['Sugar', `${label.sugar} g`],
-              ['Protein', `${label.protein} g`],
-              ['Sodium', `${label.sodium} mg`],
-              ['Sat. fat', `${label.satFat} g`],
-              ['Fiber', `${label.fiber} g`],
-            ].map(([k, v]) => (
-              <div key={k} className="between" style={{ background: 'var(--ground)', borderRadius: 14, padding: '10px 12px' }}>
-                <span className="small muted semibold">{k}</span>
-                <span className="bold num">{v}</span>
-              </div>
+            {LABEL_FIELDS.map(([k, l, u]) => (
+              <label key={k} className={`label-field ${label.unsure.includes(k) || (k === 'kcal' && label.values.kcal == null) ? 'check' : ''}`}>
+                <span className="small muted semibold">{l}</span>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="any"
+                  placeholder="–"
+                  aria-label={`${l} in ${u}`}
+                  value={label.values[k] ?? ''}
+                  onChange={(e) => setLabel({ ...label, unsure: label.unsure.filter((x) => x !== k), values: { ...label.values, [k]: e.target.value === '' ? null : Math.max(0, Number(e.target.value)) } })}
+                />
+                <span className="tiny muted">{u}</span>
+              </label>
             ))}
           </div>
-          <div className="row" style={{ alignItems: 'flex-start' }}>
-            <span className="badge" style={{ background: VERDICT[label.verdict][1], color: VERDICT[label.verdict][2] }}>
-              {VERDICT[label.verdict][0]}
-            </span>
-            <span className="small muted">{label.note}</span>
+          {label.warnings.map((w) => (
+            <div key={w} className="small" style={{ background: '#fff0dc', borderRadius: 14, padding: '10px 12px', lineHeight: 1.45 }}>{w}</div>
+          ))}
+          <Amount grams={grams} unit={label.unit} onChange={setGrams} hint="How much you’re having" />
+          <Lights {...lights} />
+          <div className="row">
+            <button className="icon-btn ghost" aria-label="Retake photo" onClick={retake}>
+              <X size={20} />
+            </button>
+            <button className="btn btn-primary grow" disabled={!labelReady} onClick={acceptLabel}>
+              {labelReady ? `Add to ${slotForNow()}` : label.values.kcal == null ? 'Enter the energy to add it' : 'Enter “per how many” to add it'}
+            </button>
           </div>
-          <button className="btn btn-primary block" onClick={reset}>
-            Scan another
-          </button>
         </div>
+      )}
+      {phase === 'idle' && mode === 'barcode' && !live && camMsg && (
+        <div className="code-dock"><CodeForm onSubmit={findProduct} /></div>
       )}
     </div>
   )
 }
 
-function BarcodeArt() {
-  const code = '8901030865278'
-  const widths = code.split('').flatMap((d, i) => [1 + (Number(d) % 3), 1 + ((Number(d) + i) % 2)])
+function Message({ icon, title, text, children }) {
   return (
-    <div className="barcode-art">
-      <div className="barcode-bars">
-        {widths.map((w, i) => (
-          <i key={i} style={{ width: w * 2, opacity: i % 2 ? 0 : 1 }} />
-        ))}
+    <div className="result-sheet">
+      <div className="grab" />
+      <div className="row" style={{ gap: 14 }}>
+        <span className="list-ic" style={{ width: 52, height: 52, borderRadius: 26, background: 'var(--amber-soft)', flex: 'none' }}>{icon}</span>
+        <div className="grow">
+          <div className="h3">{title}</div>
+          <div className="small muted">{text}</div>
+        </div>
       </div>
-      <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: 13, letterSpacing: 3 }}>{code}</div>
+      <div className="row">{children}</div>
     </div>
   )
 }
 
-function LabelArt() {
+function Macros({ n, kcal }) {
+  const cells = [...(kcal ? [['Energy', n.kcal, 'var(--ink)', ' kcal']] : []), ['Protein', n.protein, 'var(--orange)', 'g'], ['Carbs', n.carbs, 'var(--cyan)', 'g'], ['Fat', n.fat, 'var(--leaf)', 'g']]
   return (
-    <div className="label-art">
-      <div style={{ fontWeight: 900, fontSize: 16, borderBottom: '6px solid #121412', paddingBottom: 2 }}>Nutrition Facts</div>
-      {['Energy', 'Protein', 'Carbohydrate', '  of which sugars', 'Total fat', 'Sodium'].map((a) => (
-        <div key={a} className="lrow">
-          <span>{a}</span>
-          <b>▮▮.▮</b>
+    <div className={kcal ? 'grid-2' : 'grid-3'} style={{ gap: 8 }}>
+      {cells.map(([l, v, c, u]) => (
+        <div key={l} style={{ background: 'var(--ground)', borderRadius: 18, padding: '10px 12px' }}>
+          <div className="row" style={{ gap: 6 }}>
+            <i style={{ width: 8, height: 8, borderRadius: 4, background: c }} />
+            <span className="tiny muted bold">{l}</span>
+          </div>
+          <div className="num" style={{ fontSize: 20, fontWeight: 700 }}>{v == null ? 'Not listed' : `${fmt(v, v < 10 ? 1 : 0)}${u}`}</div>
         </div>
       ))}
     </div>
+  )
+}
+
+function Amount({ grams, unit, onChange, hint }) {
+  return (
+    <div className="between">
+      <div>
+        <div className="small bold">Amount</div>
+        <div className="tiny muted">{hint}</div>
+      </div>
+      <Stepper value={grams} step={grams < 50 ? 5 : 10} min={5} max={1000} label="amount" format={(v) => `${Math.round(v)} ${unit}`} onChange={onChange} />
+    </div>
+  )
+}
+
+function Lights({ high, verdict, nutriscore }) {
+  if (!verdict) return null
+  const [t, bg, fg] = VERDICT[verdict]
+  return (
+    <div className="row" style={{ alignItems: 'flex-start' }}>
+      <span className="badge" style={{ background: bg, color: fg, flex: 'none' }}>{t}</span>
+      <span className="small muted">
+        {high.length ? `High in ${high.map((k) => LIGHT_LABEL[k]).join(', ')}` : 'Sugar, fat and salt are not high'} by UK FSA thresholds{nutriscore ? ` · Nutri-Score ${nutriscore}` : ''}
+      </span>
+    </div>
+  )
+}
+
+function CodeForm({ onSubmit }) {
+  const [v, setV] = useState('')
+  const ok = validBarcode(v)
+  return (
+    <form
+      className="row"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (ok) onSubmit(v)
+      }}
+    >
+      <input className="input grow" inputMode="numeric" placeholder="Barcode number" aria-label="Barcode number" value={v} maxLength={14} onChange={(e) => setV(e.target.value.replace(/\D/g, ''))} />
+      <button className="btn btn-primary sm" disabled={!ok}>Look up</button>
+    </form>
   )
 }

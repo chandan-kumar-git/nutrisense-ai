@@ -115,7 +115,7 @@ export function sumEntries(entries) {
   for (const e of entries || []) {
     const f = FOOD_BY_ID[e.foodId]
     if (!f) continue
-    for (const k in t) t[k] += f.n[k] * e.servings
+    for (const k in t) t[k] += (f.n[k] || 0) * e.servings // unknown values count as 0
   }
   return t
 }

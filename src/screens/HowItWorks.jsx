@@ -1,30 +1,42 @@
+import { useEffect, useState } from 'react'
 import { TopBar } from '../components/ui'
 import { FOODS } from '../data/foods'
-import { MEALS, SCAN_SCENARIOS } from '../data/meals'
+import { MEALS } from '../data/meals'
+import { DISHES } from '../data/dishes'
 import { NUTRIENTS } from '../engine/nutrition'
+import CHECK from '../../ml/data/knowledge_base/source_check.json'
 
 const STEPS = [
-  ['User input', 'Age, sex, height, weight, activity, diet preference, allergies, goal, plus meals via photo, barcode, label or search.'],
-  ['Preprocessing', 'Images are centre-cropped, resized to 224×224 and normalised. Profile data is validated, missing values defaulted and categories encoded.'],
-  ['Deep learning', 'A CNN (transfer-learned from ImageNet) classifies each food region; portion size is estimated from plate-relative area.'],
-  ['Requirement estimation', 'Energy: Mifflin-St Jeor BMR × activity factor ± goal. Micronutrients: ICMR-NIN 2020 RDAs by age and sex.'],
-  ['Gap analysis', '7-day average intake ÷ requirement → ≥80% adequate, 50–79% needs attention, <50% higher priority.'],
-  ['Recommendation', 'Meals are scored by how much of each gap they close per calorie, filtered by diet and allergies, and diversified to avoid repeats.'],
-  ['Personalised output', 'What needs attention, why it matters, food sources, meal ideas and how to spread them across the day.'],
+  ['Your profile', 'Age, sex, height, weight, activity, diet, allergies and goal. It stays on this device.'],
+  ['The photo', 'Cropped to the centre square, resized to 224×224 and normalised, the same way as in training.'],
+  ['Deep learning', 'A convolutional network, pretrained on ImageNet and fine-tuned on food photos, names the dish. It runs on this device.'],
+  ['You confirm', 'You pick the variant and the portion. One photo can’t tell weight or what’s inside.'],
+  ['Requirements', 'Energy: Mifflin-St Jeor BMR × activity ± goal. Micronutrients: ICMR-NIN 2020 RDAs by age and sex.'],
+  ['Gap analysis', '7-day average ÷ requirement: 80% or more is adequate, 50–79% needs attention, below 50% is a higher priority.'],
+  ['Suggestions', 'Meals ranked by how much of your gaps they close per calorie, filtered by diet and allergies.'],
 ]
 
-const APPROACHES = [
-  ['Rule-based', 'Simple, explainable, low compute', 'Limited personalisation', 'Baseline', false],
-  ['ML recommender', 'Learns patterns beyond fixed rules', 'Depends on features & data quality', 'Stronger personalisation', false],
-  ['Deep learning + personalised rec.', 'Complex relationships, multiple data types, image analysis', 'More data, validation & development', 'Selected', true],
+const METHODS = [
+  ['Naming the dish', 'Deep learning', 'Trained convolutional network'],
+  ['Barcodes', 'ZXing + Open Food Facts', '32,000 Indian products in the app, others online'],
+  ['Nutrition labels', 'Tesseract OCR', 'Text recognition, you check the result'],
+  ['Needs, gaps and meal ideas', 'Published formulas and rules', 'No machine learning'],
+  ['Coach', 'Written rules', 'Keyword matching in English and Hinglish, not a language model'],
 ]
+
+const p1 = (v) => `${(v * 100).toFixed(1)}%`
 
 export default function HowItWorks() {
+  const [m, setM] = useState(null)
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}models/food_classifier.json`).then((r) => r.json()).then(setM).catch(() => {})
+  }, [])
+  const weak = m && Object.entries(m.recall).filter(([id]) => DISHES[id]).sort((a, b) => a[1] - b[1]).slice(0, 4)
   return (
     <div className="screen no-nav">
       <TopBar title="How the AI works" />
       <div className="card-lime">
-        <div style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.2, marginTop: 4 }}>From your plate to a decision, in six steps</div>
+        <div style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.2, marginTop: 4 }}>From your plate to a decision</div>
       </div>
 
       <div className="card">
@@ -39,49 +51,56 @@ export default function HowItWorks() {
         ))}
       </div>
 
-      <div className="section-title">Model card</div>
-      <div className="card">
-        <div className="kv"><span>Task</span><span>Multi-item food recognition</span></div>
-        <div className="kv"><span>Architecture</span><span>EfficientNet-B0 / MobileNetV3</span></div>
-        <div className="kv"><span>Training data</span><span>Food-101 + Indian food sets</span></div>
-        <div className="kv"><span>Classes in this build</span><span>{FOODS.length} foods · {SCAN_SCENARIOS.length} plates</span></div>
-        <div className="kv"><span>Nutrient knowledge base</span><span>IFCT 2017 + USDA FDC</span></div>
-        <div className="kv"><span>Meal combinations</span><span>{MEALS.length}</span></div>
-        <div className="kv"><span>Nutrients tracked</span><span>{NUTRIENTS.length + 3}</span></div>
-        <div className="kv"><span>Target top-1 accuracy</span><span>≥ 85% (to be validated)</span></div>
-        <div className="kv"><span>Portion error target</span><span>± 15%</span></div>
-        <div className="tip small" style={{ background: '#fff4cc', borderRadius: 12, padding: 10, marginTop: 10, lineHeight: 1.5 }}>
-          <b>Prototype note:</b> this demo build runs fully offline. Recognition results come from a curated set of labelled plates that mimic model output (confidence, alternatives, portions) so the full workflow can be tested before the trained model is integrated.
-        </div>
-      </div>
-
-      <div className="section-title">Why deep learning</div>
-      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-        {APPROACHES.map(([a, s, t, f, sel]) => (
-          <div key={a} style={{ padding: 12, background: sel ? '#FFD84D' : '#fff', borderBottom: '1px solid var(--line)' }}>
-            <div className="between">
-              <span className="small bold">{a}</span>
-              <span className="badge" style={{ background: sel ? '#fff' : 'var(--chip)' }}>{f}</span>
-            </div>
-            <div className="tiny" style={{ marginTop: 4, lineHeight: 1.5 }}>
-              <b>Strength:</b> {s} · <b>Trade-off:</b> {t}
+      {m && (
+        <>
+          <div className="section-title">Food recognition: test results</div>
+          <div className="card">
+            <div className="kv"><span>Right first time</span><span>{p1(m.test.top1)}</span></div>
+            <div className="kv"><span>Right in the top 3</span><span>{p1(m.test.top3)}</span></div>
+            <div className="kv"><span>Right when it names a dish itself</span><span>{p1(m.appRule.precision_when_named)}</span></div>
+            <div className="kv"><span>Dishes it names without asking</span><span>{p1(m.appRule.dishes_named)}</span></div>
+            <div className="kv"><span>Other photos wrongly named</span><span>{p1(m.appRule.non_dishes_wrongly_named)}</span></div>
+            <div className="kv"><span>Test photos, never used in training</span><span>{m.test.n.toLocaleString('en-IN')}</span></div>
+            <div className="kv"><span>Training photos</span><span>{m.photos.train.toLocaleString('en-IN')}</span></div>
+            <div className="kv"><span>Dishes it knows</span><span>{Object.keys(DISHES).length}</span></div>
+            <div className="kv"><span>Network</span><span>{m.backbone === 'efficientnet_b0' ? 'EfficientNet-B0' : 'MobileNetV3-Large'}</span></div>
+            <div className="tip small" style={{ background: '#fff4cc', borderRadius: 12, padding: 10, marginTop: 10, lineHeight: 1.5 }}>
+              The test photos come from the same public collections as the training photos. Expect lower accuracy on your own plates. Weakest dishes: {weak.map(([id, r]) => `${DISHES[id].name} (${Math.round(r * 100)}%)`).join(', ')}.
             </div>
           </div>
+        </>
+      )}
+
+      <div className="section-title">What is AI here, and what isn’t</div>
+      <div className="card">
+        {METHODS.map(([t, how, d]) => (
+          <div key={t} className="kv" style={{ alignItems: 'flex-start' }}>
+            <span>{t}</span>
+            <span style={{ textAlign: 'right' }}>{how}<span className="tiny muted" style={{ display: 'block', fontWeight: 500 }}>{d}</span></span>
+          </div>
         ))}
-        <div className="tiny" style={{ padding: 12, background: '#AAEAC8', lineHeight: 1.5 }}>
-          <b>Decision:</b> chosen for personalisation, learning capability, adaptability and scalability, not because deep learning is automatically more accurate.
-        </div>
       </div>
 
-      <div className="section-title">Known limitations</div>
+      <div className="section-title">Food data</div>
+      <div className="card">
+        <div className="kv"><span>Foods</span><span>{FOODS.length}</span></div>
+        <div className="kv"><span>Ready-made meals</span><span>{MEALS.length}</span></div>
+        <div className="kv"><span>Nutrients tracked</span><span>{NUTRIENTS.length + 3}</span></div>
+        <div className="kv"><span>Computed from the Indian Nutrient Databank</span><span>{FOODS.filter((f) => f.source).length}</span></div>
+        <div className="kv"><span>Compared with that databank</span><span>{CHECK.summary.compared}</span></div>
+        <div className="kv"><span>Energy within 25% of it</span><span>{CHECK.summary.within_25_pct} of {CHECK.summary.compared}</span></div>
+        <div className="tiny muted" style={{ marginTop: 8, lineHeight: 1.5 }}>Our rich curries, lassi and kheer are far higher in energy than the databank’s recipes, so they may be overstated for home cooking. The other values were compiled from IFCT 2017 and USDA references without noting each entry, so treat them as approximate.</div>
+      </div>
+
+      <div className="section-title">Known limits</div>
       <div className="card col small" style={{ gap: 8, lineHeight: 1.5 }}>
-        <div>• Mixed dishes (curries, thalis) vary by recipe; values are averages.</div>
-        <div>• Portion size from a single photo is approximate. Adjust it in Meal details.</div>
-        <div>• RDAs are population estimates for healthy adults, not individual prescriptions.</div>
-        <div>• Gap analysis is only as good as what you log. Missed meals look like gaps.</div>
+        <div>• It names one dish per photo. For a thali, scan or search each item.</div>
+        <div>• Mixed dishes vary by recipe; values are averages.</div>
+        <div>• Product data is typed in by Open Food Facts volunteers. About half the Indian packs in the app have no nutrition values yet; scan the label to add them.</div>
+        <div>• RDAs are population estimates for healthy adults, not prescriptions.</div>
+        <div>• Missed meals look like gaps.</div>
         <div>• Not validated for pregnancy, children, athletes or clinical conditions.</div>
       </div>
-      <div className="disclaimer">Illustrative stack: React · FastAPI · TensorFlow/PyTorch · scikit-learn · Pandas · PostgreSQL</div>
     </div>
   )
 }

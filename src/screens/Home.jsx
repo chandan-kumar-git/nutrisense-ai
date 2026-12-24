@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bell, Plus, Minus, ArrowLeft, ArrowRight, MoreVertical, Droplet, Trophy, Sparkles, Coffee, Sun, Cookie, Moon, ChevronRight } from 'lucide-react'
+import { Bell, FlaskConical, Plus, Minus, ArrowLeft, ArrowRight, MoreVertical, Droplet, Trophy, Sparkles, Coffee, Sun, Cookie, Moon, ChevronRight } from 'lucide-react'
 import { useApp, useNutrition, todayKey, useToast } from '../store/AppStore'
 import { GBar, IBar, FoodImg, ArrowBtn } from '../components/ui'
 import { fmt, statusHex, status, lc } from '../engine/nutrition'
@@ -93,6 +93,14 @@ export default function Home() {
           {unread > 0 && <span className="dot" />}
         </button>
       </div>
+
+      {state.sample && (
+        <div className="notice" role="note">
+          <FlaskConical size={18} style={{ flex: 'none' }} />
+          <span className="grow">These are sample meals, not yours.</span>
+          <button className="chip dark" onClick={() => { dispatch({ type: 'CLEAR_SAMPLE' }); showToast('Sample data removed') }}>Remove</button>
+        </div>
+      )}
 
       <div className="cal">
         <div className="cal-head">
@@ -239,8 +247,9 @@ export default function Home() {
           <span className="t">Nutrient check</span>
           <ArrowBtn label="Open nutrient profile" onClick={() => nav('/nutrients')} />
         </div>
+        {N.daysLogged === 0 && <div className="small muted" style={{ lineHeight: 1.5 }}>Log a meal and your iron, vitamin D, B12 and calcium will show up here.</div>}
         <div className="col" style={{ gap: 14 }}>
-          {keyNutrients.map((g) => (
+          {N.daysLogged > 0 && keyNutrients.map((g) => (
             <div key={g.key} className="row" style={{ gap: 12 }}>
               <span className="small semibold" style={{ width: 70 }}>{g.label}</span>
               <div className="grow ibar" style={{ background: 'var(--hatch)', height: 10, borderRadius: 5, margin: 0 }}>
@@ -251,7 +260,7 @@ export default function Home() {
             </div>
           ))}
         </div>
-        <div className="tiny muted" style={{ marginTop: 12 }}>7-day average across {N.daysLogged} logged days</div>
+        {N.daysLogged > 0 && <div className="tiny muted" style={{ marginTop: 12 }}>7-day average across {N.daysLogged} logged day{N.daysLogged === 1 ? '' : 's'}</div>}
       </div>
 
       {idea && (
@@ -268,7 +277,7 @@ export default function Home() {
             <span className="h2" style={{ color: '#fff' }}>{idea.meal.name}</span>
             <span className="row" style={{ gap: 8 }}>
               <span className="tag-lime">+{Math.round((idea.totals[topGap.key] / N.targets[topGap.key]) * 100)}% {lc(topGap.label)}</span>
-              <span className="small" style={{ color: 'rgba(255,255,255,.85)' }}>closes your biggest gap</span>
+              <span className="small" style={{ color: 'rgba(255,255,255,.85)' }}>{N.daysLogged ? 'closes your biggest gap' : 'a good start for today'}</span>
             </span>
           </span>
         </button>
@@ -320,7 +329,7 @@ export default function Home() {
         </span>
         <span className="grow">
           <span className="bold" style={{ display: 'block', fontSize: 16 }}>Ask your coach</span>
-          <span className="small" style={{ color: 'rgba(255,255,255,.7)' }}>“Dinner me kya khau? Mera {lc(topGap.label)} low hai”</span>
+          <span className="small" style={{ color: 'rgba(255,255,255,.7)' }}>“Dinner me kya khau?”</span>
         </span>
         <ChevronRight size={20} />
       </button>

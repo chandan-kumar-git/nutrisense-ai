@@ -7,7 +7,7 @@ import { SLOTS } from '../engine/recommend'
 import { fmt, sumItems } from '../engine/nutrition'
 import { dateKey, addDays } from '../data/history'
 
-const SRC = { scan: ['Scanned', ScanLine], manual: ['Logged', PenLine], barcode: ['Barcode', Barcode], plan: ['From plan', CalendarDays] }
+const SRC = { scan: ['Scanned', ScanLine], manual: ['Logged', PenLine], barcode: ['Barcode', Barcode], label: ['Label', ScanLine], plan: ['From plan', CalendarDays] }
 
 export default function Diary() {
   const nav = useNavigate()

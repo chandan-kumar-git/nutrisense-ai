@@ -1,0 +1,37 @@
+{
+ "in_source": 39402,
+ "barcodes_starting_890": 31643,
+ "named": 33744,
+ "shipped": 32327,
+ "shipped_with_checked_values": 16394,
+ "shipped_name_only": 15933,
+ "not_usable_because": {
+  "no energy value": 15837,
+  "no name": 4770,
+  "barcode fails its check digit": 888,
+  "energy does not fit protein, carbs and fat": 812,
+  "protein, carbs or fat missing": 334,
+  "a part is larger than the whole": 172,
+  "impossible amounts": 99,
+  "too little energy for this kind of food": 96
+ },
+ "categories": {
+  "other": 6006,
+  "spread": 1585,
+  "biscuit": 1219,
+  "drink": 1163,
+  "staple": 981,
+  "chocolate": 941,
+  "chips": 629,
+  "namkeen": 626,
+  "butter": 550,
+  "health-drink": 512,
+  "noodles": 418,
+  "cheese": 417,
+  "bread": 362,
+  "cereal": 359,
+  "milk": 336,
+  "yogurt": 290
+ },
+ "size_mb": 3.06
+}

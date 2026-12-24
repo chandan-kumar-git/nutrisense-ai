@@ -47,6 +47,42 @@ def _bar(names, values, title, xlabel, path, highlight, baseline=None):
     plt.close(fig)
 
 
+def vision_section() -> str:
+    """Section 3 of the card, written from the classifier's own reports."""
+    f, d = MODELS.parent / "reports" / "vision_metrics.json", MODELS.parent / "reports" / "vision_dataset.json"
+    if not f.exists():
+        return "Not trained yet. Run `vision/prepare_dataset.py` and `vision/train_food_classifier.py` (see `vision/README.md`)."
+    v, ds = json.loads(f.read_text()), json.loads(d.read_text())
+    t, r = v["test"], v["app_rule_on_test"]
+    cands = "\n".join(f"| {k} | {c['best_val_top1']:.3f} |" for k, c in v["candidates"].items())
+    weak = "\n".join(f"| {k} | {c['n']} | {c['recall']:.2f} | {c['precision']:.2f} | {c['most_confused_with'] or '–'} |"
+                     for k, c in sorted(v["per_class"].items(), key=lambda x: x[1]["recall"])[:8])
+    return f"""**Task.** Name the dish in one photo: {len(v['per_class']) - 2} dishes plus "other food" and "not food". One label per photo; it does not find several items or weigh portions.
+**Data.** {ds['totals']['train']:,} train / {ds['totals']['val']:,} validation / {ds['totals']['test']:,} test photos from public collections (sources in `vision/README.md`). {ds['copies_grouped']:,} near-identical copies were removed first, so no test photo has a copy in training.
+**Selected:** `{v['selected']}` by validation accuracy. The test photos were used once, after that choice.
+
+| network | best validation top-1 |
+|---|---|
+{cands}
+
+| test result | value |
+|---|---|
+| right first time (top-1) | {t['top1']:.1%} ± {t['standard_error_top1']:.1%} (standard error) |
+| right in the top 3 | {t['top3']:.1%} |
+| macro-F1 | {t['macro_f1']:.3f} |
+| calibration error | {t['calibration_error']:.3f} |
+
+**In the app.** A dish is named only at confidence ≥ {v['min_confidence']:.2f}; otherwise the app asks. On the test photos it names {r['dishes_named']:.1%} of dishes this way and is right {r['precision_when_named']:.1%} of those times. It wrongly names {r['non_dishes_wrongly_named']:.1%} of photos that show another food or no food.
+
+Weakest classes:
+
+| class | test photos | recall | precision | most confused with |
+|---|---|---|---|---|
+{weak}
+
+**Limits.** Test and training photos come from the same collections, mostly tidy web photos. Accuracy on real canteen and home plates has not been measured and will probably be lower."""
+
+
 def run() -> None:
     cfg = load_config()
     FIGURES.mkdir(parents=True, exist_ok=True)
@@ -174,9 +210,7 @@ The selected model raises the chance that the first suggestion is accepted from 
 {rr['popularity_baseline']['hit_at_1']:.1%} (most popular meals) to **{best_r['hit_at_1']:.1%}**. Strongest signals: {', '.join(list(rec['feature_importance'])[:4])}.
 
 ## 3. Food image recognition
-Not trained yet. `vision/train_food_classifier.py` holds the transfer-learning setup (MobileNetV3, ImageNet weights) for the
-{len(json.loads((MODELS.parent / 'data' / 'knowledge_base' / 'scan_classes.json').read_text()))} plate classes the app recognises. It needs a labelled Indian food photo dataset (see `vision/README.md`).
-The app's scanner currently uses curated results, as disclosed on its *How the AI works* screen.
+{vision_section()}
 
 ## 4. Intended use and limits
 - General nutrition guidance for healthy adults; **not** a medical device and not for diagnosis.

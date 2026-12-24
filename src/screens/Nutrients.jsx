@@ -56,6 +56,19 @@ export default function Nutrients() {
       </div>
       <Segmented options={['Today', '7-day avg']} value={view} onChange={setView} />
 
+      {N.daysLogged === 0 && (
+        <div className="card empty">
+          Nothing logged in the last 7 days, so there is no intake to check yet. The percentages below start at zero.
+          <button className="btn btn-primary sm" onClick={() => nav('/scan')}>Scan a meal</button>
+        </div>
+      )}
+
+      {N.unlisted > 0 && (
+        <div className="notice" role="note">
+          {N.unlisted} logged item{N.unlisted === 1 ? ' doesn’t' : 's don’t'} list every vitamin and mineral. Unlisted ones count as zero, so your real intake may be higher.
+        </div>
+      )}
+
       <div className="card-glow" style={{ textAlign: 'center', paddingTop: 26, paddingBottom: 26 }}>
         <div className="between">
           <button className="icon-btn sm ghost" aria-label="Previous nutrient" onClick={() => setIdx((i) => i - 1)}>

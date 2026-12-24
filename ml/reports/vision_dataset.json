@@ -1,0 +1,267 @@
+{
+  "threshold": 0.93,
+  "copies_grouped": 3730,
+  "dropped_conflicting_labels": 227,
+  "classes": {
+    "aloo_gobi": {
+      "test": 20,
+      "val": 13,
+      "train": 101
+    },
+    "aloo_masala": {
+      "test": 21,
+      "val": 14,
+      "train": 104
+    },
+    "bhindi": {
+      "test": 38,
+      "val": 25,
+      "train": 191
+    },
+    "biryani": {
+      "test": 60,
+      "val": 40,
+      "train": 300
+    },
+    "burger": {
+      "test": 93,
+      "val": 62,
+      "train": 465
+    },
+    "caesar_salad": {
+      "test": 93,
+      "val": 62,
+      "train": 465
+    },
+    "chai": {
+      "test": 80,
+      "val": 53,
+      "train": 398
+    },
+    "chicken_curry": {
+      "test": 25,
+      "val": 16,
+      "train": 124
+    },
+    "chole": {
+      "test": 28,
+      "val": 18,
+      "train": 138
+    },
+    "chole_bhature": {
+      "test": 93,
+      "val": 62,
+      "train": 465
+    },
+    "coconut_chutney": {
+      "test": 20,
+      "val": 14,
+      "train": 102
+    },
+    "dal_makhani": {
+      "test": 80,
+      "val": 53,
+      "train": 400
+    },
+    "dal_tadka": {
+      "test": 33,
+      "val": 22,
+      "train": 168
+    },
+    "dhokla": {
+      "test": 93,
+      "val": 62,
+      "train": 465
+    },
+    "dosa": {
+      "test": 87,
+      "val": 58,
+      "train": 436
+    },
+    "dum_aloo": {
+      "test": 21,
+      "val": 14,
+      "train": 108
+    },
+    "fish_curry": {
+      "test": 20,
+      "val": 13,
+      "train": 99
+    },
+    "fried_rice": {
+      "test": 90,
+      "val": 60,
+      "train": 452
+    },
+    "ghevar": {
+      "test": 19,
+      "val": 13,
+      "train": 97
+    },
+    "green_chutney": {
+      "test": 23,
+      "val": 16,
+      "train": 117
+    },
+    "green_salad": {
+      "test": 93,
+      "val": 62,
+      "train": 465
+    },
+    "gulab_jamun": {
+      "test": 24,
+      "val": 16,
+      "train": 121
+    },
+    "hummus": {
+      "test": 38,
+      "val": 25,
+      "train": 187
+    },
+    "ice_cream": {
+      "test": 93,
+      "val": 62,
+      "train": 465
+    },
+    "idli": {
+      "test": 75,
+      "val": 50,
+      "train": 375
+    },
+    "jalebi": {
+      "test": 93,
+      "val": 62,
+      "train": 465
+    },
+    "kadai_paneer": {
+      "test": 57,
+      "val": 38,
+      "train": 285
+    },
+    "kathi_roll": {
+      "test": 82,
+      "val": 55,
+      "train": 413
+    },
+    "kebab": {
+      "test": 18,
+      "val": 12,
+      "train": 89
+    },
+    "kheer": {
+      "test": 20,
+      "val": 13,
+      "train": 98
+    },
+    "kulfi": {
+      "test": 57,
+      "val": 38,
+      "train": 285
+    },
+    "lassi": {
+      "test": 26,
+      "val": 17,
+      "train": 127
+    },
+    "modak": {
+      "test": 19,
+      "val": 13,
+      "train": 94
+    },
+    "momos": {
+      "test": 46,
+      "val": 30,
+      "train": 229
+    },
+    "mutton_curry": {
+      "test": 20,
+      "val": 13,
+      "train": 100
+    },
+    "naan": {
+      "test": 93,
+      "val": 62,
+      "train": 465
+    },
+    "not_food": {
+      "test": 93,
+      "val": 62,
+      "train": 465
+    },
+    "other_food": {
+      "test": 53,
+      "val": 35,
+      "train": 263
+    },
+    "pakora": {
+      "test": 93,
+      "val": 62,
+      "train": 465
+    },
+    "palak_paneer": {
+      "test": 43,
+      "val": 29,
+      "train": 217
+    },
+    "paneer_butter_masala": {
+      "test": 26,
+      "val": 17,
+      "train": 128
+    },
+    "pani_puri": {
+      "test": 41,
+      "val": 27,
+      "train": 205
+    },
+    "pav_bhaji": {
+      "test": 87,
+      "val": 58,
+      "train": 433
+    },
+    "pizza": {
+      "test": 93,
+      "val": 62,
+      "train": 465
+    },
+    "poha": {
+      "test": 39,
+      "val": 26,
+      "train": 194
+    },
+    "rajma": {
+      "test": 20,
+      "val": 13,
+      "train": 100
+    },
+    "ras_malai": {
+      "test": 20,
+      "val": 13,
+      "train": 100
+    },
+    "rice": {
+      "test": 46,
+      "val": 30,
+      "train": 229
+    },
+    "roti": {
+      "test": 81,
+      "val": 54,
+      "train": 408
+    },
+    "samosa": {
+      "test": 69,
+      "val": 46,
+      "train": 343
+    },
+    "vada_pav": {
+      "test": 37,
+      "val": 25,
+      "train": 186
+    }
+  },
+  "totals": {
+    "train": 13659,
+    "val": 1817,
+    "test": 2732
+  }
+}
