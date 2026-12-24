@@ -4,7 +4,7 @@ import { seedHistory, seedWater, seedWeights, dateKey, addDays } from '../data/h
 import { FOOD_BY_ID, registerCustomFoods } from '../data/foods'
 import { initial, migrate } from './backup'
 
-const STORAGE_KEY = 'nutrisense.v1'
+const STORAGE_KEY = 'nutrisense.v1' // the first name; changing it would lose people's diaries
 
 function load() {
   try {

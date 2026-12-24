@@ -15,7 +15,8 @@ export async function startDictation({ base = '', onText, onEnd, onError }) {
 
   if (Capacitor.isNativePlatform()) {
     const { SpeechRecognition } = await import('@capacitor-community/speech-recognition')
-    const perm = await SpeechRecognition.requestPermissions()
+    // the Amazon build has no microphone permission at all, so the request itself fails there
+    const perm = await SpeechRecognition.requestPermissions().catch(() => ({}))
     if (perm.speechRecognition !== 'granted') {
       onError?.('Microphone permission denied')
       onEnd?.()

@@ -110,7 +110,7 @@ export default function Onboarding() {
                 ))}
               </div>
             </div>
-            <Big label="Age" value={p.age} unit="years" min={13} max={80} onChange={(v) => set({ age: v })} />
+            <Big label="Age" value={p.age} unit="years" min={18} max={90} onChange={(v) => set({ age: v })} />
           </>
         )}
 
@@ -192,7 +192,7 @@ export default function Onboarding() {
           <>
             <Head t="Your data, your choice" d="Data-minimisation under India’s DPDP Act, 2023." />
             {[
-              ['terms', 'I accept the Terms of Use', 'You are 13+ and use the app for general wellness.', true],
+              ['terms', 'I am 18 or older', 'I will use the app for general wellness.', true],
               ['processing', 'Process my health & food data', 'Profile, meals and photos are used only to estimate nutrition, on this device.', true],
               ['medical', 'I understand this is not medical advice', 'Results are estimates and do not replace a doctor or dietitian.', true],
             ].map(([k, t, d, req]) => (

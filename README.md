@@ -6,7 +6,7 @@
 
 AI Nutrition Detection and Diet Suggestion using Deep Learning · IDP P020 · Mentor: Dr. Vivek Sharma
 
-[Try it in the browser](https://nutrisense-ai-p020.vercel.app) · [Download the Android APK](https://github.com/chandan-kumar-git/nutrisense-ai/releases/latest/download/NutriSense-AI.apk) (40.7 MB)
+[Try it in the browser](https://nutrisense-ai-p020.vercel.app) · [Download the Android APK](https://github.com/chandan-kumar-git/nutrisense-ai/releases/latest/download/Zaykly.apk) (41 MB)
 
 <img src="docs/screenshots/desktop.png" alt="Zaykly in presentation mode: the phone app with the pipeline, navigator and activity panels" width="100%">
 
@@ -47,19 +47,19 @@ profile → scan / log meal → requirement estimation → gap analysis → reco
 
 ## Install the Android app
 
-Direct download: [NutriSense-AI.apk](https://github.com/chandan-kumar-git/nutrisense-ai/releases/latest/download/NutriSense-AI.apk). Allow *Install unknown apps* for your browser or file manager when the phone asks.
+Direct download: [Zaykly.apk](https://github.com/chandan-kumar-git/nutrisense-ai/releases/latest/download/Zaykly.apk). Allow *Install unknown apps* for your browser or file manager when the phone asks.
 
 From the command line:
 
 ```bash
 # Linux / macOS / Git Bash
-curl -L -o NutriSense-AI.apk https://github.com/chandan-kumar-git/nutrisense-ai/releases/latest/download/NutriSense-AI.apk
+curl -L -o Zaykly.apk https://github.com/chandan-kumar-git/nutrisense-ai/releases/latest/download/Zaykly.apk
 
 # Windows PowerShell
-iwr https://github.com/chandan-kumar-git/nutrisense-ai/releases/latest/download/NutriSense-AI.apk -OutFile NutriSense-AI.apk
+iwr https://github.com/chandan-kumar-git/nutrisense-ai/releases/latest/download/Zaykly.apk -OutFile Zaykly.apk
 
 # install on a phone connected over USB
-adb install NutriSense-AI.apk
+adb install Zaykly.apk
 ```
 
 ## Features
@@ -81,7 +81,7 @@ adb install NutriSense-AI.apk
 
 ## How it works
 
-Everything runs on the phone except one thing: when a barcode is not in the app’s own list, its number is sent to [Open Food Facts](https://world.openfoodfacts.org). There is no account.
+Everything runs on the phone except two things. When a barcode is not in the app’s own list, its number is sent to [Open Food Facts](https://world.openfoodfacts.org). And if the user turns on “Whole plate”, food photos are sent to an online model. There is no account.
 
 | Part | How it is done | Code |
 |---|---|---|
@@ -112,9 +112,9 @@ Version 2.0 reported 89.6% on easier photos. Some of its training photos had no 
 
 Details: [model card](ml/models/MODEL_CARD.md), [data sources and licences](ml/vision/README.md), [photo credits](ml/vision/photo_credits.csv).
 
-### Whole plate (optional, off in this build)
+### Whole plate (optional)
 
-A photo can also be checked by an open online model, Gemma 4, which can find several foods on one plate. The code is in [`server/`](server/README.md): a small Cloudflare Worker on the free plan. It is only offered to adults who agree to send the photo, and the app falls back to its own model when the online check fails. On 100 test photos it named the right dish in 77; the model in the app got 67 of the same photos. Its instructions were changed once after a first run on those photos (72 right), so 77 may be slightly high.
+The user can choose to have food photos checked by an open online model, Gemma 4, which can find several foods on one plate. The code is in [`server/`](server/README.md): a small Cloudflare Worker on the free plan. It is only offered to adults who agree to send the photo, and the app falls back to its own model when the online check fails. On 100 test photos it named the right dish in 77; the model in the app got 67 of the same photos. Its instructions were changed once after a first run on those photos (72 right), so 77 may be slightly high.
 
 ### Packaged food
 
@@ -154,7 +154,15 @@ cd android && ./gradlew assembleDebug
 # -> android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The store bundle (`./gradlew bundleRelease`) uses the id `com.zaykly.app` and needs your own `android/keystore.properties`.
+The store bundle uses the id `com.zaykly.app` and needs your own `android/keystore.properties`.
+
+### Release a new version
+
+```bash
+npm run release -- 2.2.0 "What changed"
+```
+
+This pulls the latest code, runs the tests, builds the APK and the signed Amazon and Google Play files, pushes, and publishes the APK on GitHub. The version number lives in `package.json` and is used everywhere. The website updates after every push to `main`. Store files are uploaded by hand in the store console. `--build-only` stops before anything is published.
 
 ## Design
 

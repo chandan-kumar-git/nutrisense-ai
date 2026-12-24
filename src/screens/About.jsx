@@ -1,4 +1,5 @@
 import { Code2, Scale, Presentation } from 'lucide-react'
+import { useState } from 'react'
 import { TopBar, FoodImg } from '../components/ui'
 import CREDITS from '../data/photoCredits.json'
 import { FOOD_BY_ID } from '../data/foods'
@@ -11,7 +12,11 @@ const TEAM = [
 
 const PHASES = ['Problem identification & research', 'Dataset & knowledge preparation', 'AI / model development', 'Recommendation engine', 'Application development', 'Testing, evaluation & presentation']
 
+const REPO = 'https://github.com/chandan-kumar-git/nutrisense-ai'
+
 export default function About() {
+  const [licences, setLicences] = useState('')
+  const showLicences = () => fetch(`${import.meta.env.BASE_URL}licenses.txt`).then((r) => r.text()).then(setLicences, () => setLicences('Could not load the licences.'))
   return (
     <div className="screen no-nav">
       <TopBar title="About the project" />
@@ -66,6 +71,13 @@ export default function About() {
               </a>
             ))}
         </div>
+      </div>
+      <div className="section-title">Open source and data</div>
+      <div className="card small" style={{ lineHeight: 1.6 }}>
+        <p style={{ margin: 0 }}>Packaged products: <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a>, under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">Open Database License</a>.</p>
+        <p style={{ margin: '8px 0 0' }}>The photo model learned from Wikimedia Commons, Open Images and SohlHealth photos. <a href={`${REPO}/blob/main/ml/vision/photo_credits.csv`} target="_blank" rel="noreferrer">Authors and licences</a>.</p>
+        {licences ? <pre className="tiny" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 360, overflow: 'auto', margin: '12px 0 0' }} tabIndex={0}>{licences}</pre>
+          : <button className="btn btn-light block" style={{ marginTop: 12 }} onClick={showLicences}>Show software licences</button>}
       </div>
       <div className="boundary" style={{ textAlign: 'center' }}>
         <b>Goal:</b> an understandable, personalised, responsible nutrition assistant, not a clinical diagnosis tool.

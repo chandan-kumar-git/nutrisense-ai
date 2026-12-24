@@ -30,7 +30,7 @@ export default function EditProfile() {
       <div className="grid-2">
         <div className="field">
           <span className="lbl">Age</span>
-          <Stepper value={p.age} step={1} min={13} max={90} onChange={(v) => set({ age: v })} />
+          <Stepper value={p.age} step={1} min={18} max={90} onChange={(v) => set({ age: v })} />
         </div>
         <div className="field">
           <span className="lbl">Sex</span>

@@ -80,7 +80,7 @@ export default function Privacy() {
   const c = state.consent || {}
 
   function exportData() {
-    saveText(`nutrisense-data-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ exportedAt: new Date().toISOString(), ...state }, null, 2), 'application/json')
+    saveText(`zaykly-data-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ exportedAt: new Date().toISOString(), ...state }, null, 2), 'application/json')
     showToast('Your data was exported')
   }
 

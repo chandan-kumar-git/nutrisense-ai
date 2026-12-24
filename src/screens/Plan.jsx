@@ -107,7 +107,7 @@ export default function Plan() {
       lines.push(`  Total: ${fmt(planDayTotals(d).kcal)} kcal`, '')
     })
     lines.push('General guidance, not a medical diagnosis.')
-    saveText('nutrisense-meal-plan.txt', lines.join('\n'))
+    saveText('zaykly-meal-plan.txt', lines.join('\n'))
   }
 
   return (

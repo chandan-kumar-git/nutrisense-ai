@@ -53,7 +53,7 @@ test('the app name is the same everywhere', () => {
   assert.ok(read('index.html').includes(`<title>${APP_NAME}</title>`))
   assert.equal(JSON.parse(read('capacitor.config.json')).appName, APP_NAME)
   assert.ok(read('android/app/src/main/res/values/strings.xml').includes(`<string name="app_name">${APP_NAME}</string>`))
-  assert.ok(read('android/app/build.gradle').includes(`versionName "${APP_VERSION}"`))
+  assert.equal(JSON.parse(read('package.json')).version, APP_VERSION) // Android reads package.json
 })
 test('the public privacy page has every section and no placeholder contact', () => {
   const html = policyPage()

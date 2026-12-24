@@ -1,10 +1,12 @@
 {
-  "name": "nutrisense-ai",
+  "name": "zaykly",
   "private": true,
   "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "licenses": "node scripts/licenses.mjs",
+    "release": "node scripts/release.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test \"tests/*.test.mjs\""
