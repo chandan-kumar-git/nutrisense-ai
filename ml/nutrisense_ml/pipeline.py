@@ -1,5 +1,5 @@
 """
-NutriSense AI · IDP P020: end-to-end pipeline runner.
+Zaykly · IDP P020: end-to-end pipeline runner.
 
     python -m nutrisense_ml.pipeline            # all stages
     python -m nutrisense_ml.pipeline --from train_gap
@@ -19,14 +19,14 @@ STAGES = [("simulate", simulate.run), ("clean", clean.run), ("features", feature
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="NutriSense AI ML pipeline")
+    ap = argparse.ArgumentParser(description="Zaykly ML pipeline")
     ap.add_argument("--from", dest="start", default="simulate", choices=[s for s, _ in STAGES])
     args = ap.parse_args()
     log = get_logger("pipeline")
     cfg = load_config()
     seed_everything(cfg["seed"])
     log.info("=" * 70)
-    log.info("NutriSense AI pipeline · seed %d · starting at '%s'", cfg["seed"], args.start)
+    log.info("Zaykly pipeline · seed %d · starting at '%s'", cfg["seed"], args.start)
     t_all = time.time()
     run = False
     for name, fn in STAGES:

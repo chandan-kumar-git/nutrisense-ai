@@ -1,5 +1,5 @@
 """
-NutriSense AI · IDP P020: builds the photo dataset for the food classifier.
+Zaykly · IDP P020: builds the photo dataset for the food classifier.
 
 Reads the downloaded source files, keeps the classes the app can use, shrinks every photo to
 256 px on its short side, removes copies, and writes train/val/test folders.
@@ -9,7 +9,7 @@ re-uploaded). If one copy is in train and another in test, the test score is inf
 ImageNet embeddings are almost identical are therefore put in one group, and a group is never split.
 
 Usage
-  python vision/prepare_dataset.py --raw <folder with sohl/ bharat/ f101/ neg/> [--workers 6]
+  python vision/prepare_dataset.py --raw <folder with sohl/ openimages/ commons/> [--workers 6]
 Sources and licences are listed in vision/README.md.
 """
 
@@ -20,9 +20,8 @@ import hashlib
 import io
 import json
 import random
-import zipfile
 from collections import Counter, defaultdict
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,19 +38,8 @@ SOHL = {
     "bhindi_masala": "bhindi", "dhokla": "dhokla", "chai": "chai", "chole_bhature": "chole_bhature", "pav_bhaji": "pav_bhaji", "momos": "momos",
     "white_rice": "rice", "lassi": "lassi", "chole": "chole", "pizza": "pizza",
 }
-BHARAT = {
-    "biryani": "biryani", "cholebhature": "chole_bhature", "dal": "dal_tadka", "dhokla": "dhokla", "dosa": "dosa", "jalebi": "jalebi",
-    "kathiroll": "kathi_roll", "naan": "naan", "pakora": "pakora", "panipuri": "pani_puri", "pavbhaji": "pav_bhaji", "vadapav": "vada_pav",
-}
-FOOD101 = {
-    "pizza": "pizza", "hamburger": "burger", "french_fries": "fries", "fried_rice": "fried_rice", "samosa": "samosa", "omelette": "omelette",
-    "ice_cream": "ice_cream", "caesar_salad": "caesar_salad", "greek_salad": "green_salad", "grilled_salmon": "salmon", "hummus": "hummus",
-    "club_sandwich": "sandwich", "grilled_cheese_sandwich": "sandwich", "spaghetti_bolognese": "pasta_red", "spaghetti_carbonara": "pasta_white",
-}
-# too close to one of our classes to be a fair example of "some other food"
-FOOD101_SKIP = {"chicken_curry", "dumplings", "gyoza", "frozen_yogurt", "lobster_roll_sandwich", "pulled_pork_sandwich", "garlic_bread", "caprese_salad", "beet_salad", "bread_pudding", "falafel"}
-INDOOR_FOOD = ("bakery", "bar", "buffet", "deli", "fastfood", "grocery", "restaurant", "kitchen", "dining", "winecellar", "florist")
-OTHER_PER_CLASS = 9      # photos per remaining Food-101 class for "other_food"
+# openimages/ and commons/ come from fetch_open_photos.py, already sorted into class folders
+OPEN = ("openimages", "commons")
 MAX_PER_CLASS = 620
 
 
@@ -91,23 +79,42 @@ def jobs(raw: Path, out: Path):
     for data, lab in rows(raw / "sohl"):
         if lab in SOHL:
             yield data, SOHL[lab], "sohl", str(out)
-    for data, lab in rows(raw / "bharat"):
-        if lab in BHARAT:
-            yield data, BHARAT[lab], "bharat", str(out)
-    other = Counter()
-    for data, lab in rows(raw / "f101"):
-        if lab in FOOD101:
-            yield data, FOOD101[lab], "f101", str(out)
-        elif lab not in FOOD101_SKIP and other[lab] < OTHER_PER_CLASS:
-            other[lab] += 1
-            yield data, "other_food", "f101", str(out)
-    for data, _ in rows(raw / "neg"):
-        yield data, "not_food", "imagenette", str(out)
-    for z in sorted((raw / "neg").glob("*.zip")):
-        with zipfile.ZipFile(z) as zf:
-            for n in zf.namelist():
-                if n.lower().endswith((".jpg", ".jpeg", ".png")) and not any(w in n.lower() for w in INDOOR_FOOD):
-                    yield zf.read(n), "not_food", "indoor", str(out)
+    for source in OPEN:
+        for f in sorted((raw / source).glob("*/*.jpg")):
+            yield f.read_bytes(), f.parent.name, source, str(out)
+
+
+SHOWS_FOOD = ["a close photo of {}, a dish", "a plate or bowl of food", "a cup or glass of a drink", "several dishes on a table", "bread, snacks or sweets, ready to eat"]
+SHOWS_ELSE = ["a photo of people", "a street, shop front or building", "a market stall or a kitchen seen from far away", "raw ingredients, leaves, seeds or powder", "a printed page, a sign or a package",
+              "an animal or a plant", "a landscape or a room", "empty cooking pots or utensils"]
+
+
+def shows_food(items, limit: float = 0.5):
+    """Dish categories on Wikimedia Commons also hold street scenes, cooks and raw ingredients. CLIP drops the
+    photos that don't show food. It only decides food or not; the dish name always comes from the source."""
+    import open_clip
+    import torch
+    from PIL import Image
+
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    net, _, tf = open_clip.create_model_and_transforms("ViT-B-32", pretrained="laion2b_s34b_b79k", device=dev)
+    net.eval()
+    tok = open_clip.get_tokenizer("ViT-B-32")
+    by = defaultdict(list)
+    for i, (_, c, src) in enumerate(items):
+        if src in OPEN and c not in ("not_food", "other_food"):
+            by[c].append(i)
+    bad = set()
+    with torch.no_grad(), ThreadPoolExecutor(6) as ex:
+        for c, idx in sorted(by.items()):
+            words = [t.format(c.replace("_", " ")) for t in SHOWS_FOOD] + SHOWS_ELSE
+            t = torch.nn.functional.normalize(net.encode_text(tok(words).to(dev)), dim=1)
+            for k in range(0, len(idx), 128):
+                part = idx[k:k + 128]
+                x = torch.stack(list(ex.map(lambda i: tf(Image.open(items[i][0]).convert("RGB")), part))).to(dev)
+                p = (100 * torch.nn.functional.normalize(net.encode_image(x), dim=1) @ t.T).softmax(1)[:, :len(SHOWS_FOOD)].sum(1)
+                bad.update(i for i, v in zip(part, p.tolist()) if v < limit)
+    return bad
 
 
 def embed(paths: list[str]):
@@ -168,8 +175,11 @@ def main() -> None:
     args = ap.parse_args()
 
     pool = args.out / "_pool"
-    for c in {*SOHL.values(), *BHARAT.values(), *FOOD101.values(), "other_food", "not_food"}:
+    for c in {*SOHL.values(), *(d.name for s in OPEN for d in (args.raw / s).iterdir() if d.is_dir())}:
         (pool / c).mkdir(parents=True, exist_ok=True)
+    for x in ("train", "val", "test"):
+        if (args.out / x).exists():
+            raise SystemExit(f"{args.out / x} already exists. Move it away first, so old and new photos don't mix.")
     items = {}
     with ProcessPoolExecutor(args.workers) as ex:
         batch = []
@@ -188,6 +198,11 @@ def main() -> None:
     items = sorted(items.values())
     print(f"{len(items)} readable photos after removing byte-identical files")
 
+    bad = shows_food(items)
+    no_food = dict(Counter(items[i][1] for i in bad))
+    items = [x for i, x in enumerate(items) if i not in bad]
+    print(f"{len(bad)} photos that don't show food removed: {no_food}", flush=True)
+
     groups = group_copies([p for p, _, _ in items], args.threshold)
     members = defaultdict(list)
     for (p, c, s), g in zip(items, groups):
@@ -204,10 +219,12 @@ def main() -> None:
         copies += len(m) - 1
         by_class[m[0][1]].append(m)
 
-    report = {"threshold": args.threshold, "copies_grouped": copies, "dropped_conflicting_labels": conflicts, "classes": {}}
+    report = {"threshold": args.threshold, "copies_grouped": copies, "dropped_conflicting_labels": conflicts, "dropped_no_food": no_food, "classes": {}}
     for c, gs in sorted(by_class.items()):
         rng.shuffle(gs)
+        gs.sort(key=lambda m: m[0][2] == "sohl")    # over the limit, keep the photos whose origin is known
         gs = gs[:MAX_PER_CLASS]
+        rng.shuffle(gs)
         n = len(gs)
         n_test, n_val = round(n * 0.15), round(n * 0.10)
         parts = {"test": gs[:n_test], "val": gs[n_test:n_test + n_val], "train": gs[n_test + n_val:]}
@@ -219,6 +236,7 @@ def main() -> None:
                 src = Path(m[0][0])
                 src.replace(d / src.name)
             report["classes"][c][split] = len(sel)
+    report["sources"] = {x: dict(Counter(f.name.split("_")[0] for f in (args.out / x).glob("*/*.jpg"))) for x in ("train", "val", "test")}
     report["totals"] = {s: sum(v[s] for v in report["classes"].values()) for s in ("train", "val", "test")}
     (ROOT / "reports").mkdir(exist_ok=True)
     (ROOT / "reports" / "vision_dataset.json").write_text(json.dumps(report, indent=2))

@@ -174,13 +174,13 @@ function Guard({ children }) {
 function PhoneApp() {
   const { pathname } = useLocation()
   const { state } = useApp()
-  const showNav = state.onboarded && state.consent?.processing && NAV_ROUTES.includes(pathname)
+  const hasNav = state.onboarded && state.consent?.processing && !['/scan', '/welcome'].includes(pathname)
   return (
     <div className="phone">
       <div className="phone-inner">
         <div className="notch" />
         <StatusBar />
-        <div className="app">
+        <div className={`app ${hasNav ? 'has-nav' : ''}`}>
           <div className="scroll" id="scroller">
             <ScrollTop />
             <Suspense fallback={<div className="screen" aria-busy="true" />}>
@@ -209,7 +209,7 @@ function PhoneApp() {
             </Routes>
             </Suspense>
           </div>
-          {showNav && <BottomNav />}
+          {hasNav && <BottomNav railOnly={!NAV_ROUTES.includes(pathname)} />}
           <Toast />
         </div>
       </div>

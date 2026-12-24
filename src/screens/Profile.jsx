@@ -1,9 +1,12 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { dateKey, addDays } from '../data/history'
-import { LayoutGrid, Settings2, Zap, ChevronLeft, Plus, ArrowRight, Flame, Pencil, CalendarDays, Utensils, Activity, Bell, ShieldCheck, Cpu, Users, ChevronRight, LogOut, Languages, AlarmClock } from 'lucide-react'
+import { LayoutGrid, Settings2, Zap, ChevronLeft, Plus, ArrowRight, Flame, Pencil, CalendarDays, Utensils, Activity, Bell, ShieldCheck, Cpu, Users, ChevronRight, LogOut, Languages, AlarmClock, Camera } from 'lucide-react'
+import { APP_NAME, APP_VERSION } from '../data/app'
 import { useApp, useNutrition, useToast } from '../store/AppStore'
 import { Toggle } from '../components/ui'
+import { PhotoChoice, CHOICES } from '../components/PhotoChoice'
+import { onlineOffered, usesOnline } from '../services/plate'
 import { remindersSupported, enableReminders, disableReminders, REMINDER_TIMES } from '../services/reminders'
 import { bmi, bmiCategory, ACTIVITY, GOALS, DIETS, ALLERGENS, fmt, sumEntries } from '../engine/nutrition'
 import { streakOf } from './Home'
@@ -13,6 +16,7 @@ export default function Profile() {
   const { state, dispatch } = useApp()
   const N = useNutrition()
   const { showToast } = useToast()
+  const [choosing, setChoosing] = useState(false)
   async function setReminders(on) {
     const ok = on ? await enableReminders().catch(() => false) : (await disableReminders().catch(() => {}), false)
     dispatch({ type: 'SET_SETTINGS', patch: { reminders: ok } })
@@ -43,8 +47,8 @@ export default function Profile() {
     { Icon: Users, label: 'About the project', to: '/about' },
   ]
   return (
-    <div className="screen stagger">
-      <div className="top-bar">
+    <div className="screen stagger cols">
+      <div className="top-bar wide">
         <button className="icon-btn" aria-label="Edit profile" onClick={() => nav('/profile/edit')}>
           <LayoutGrid size={19} />
         </button>
@@ -53,7 +57,7 @@ export default function Profile() {
           <Settings2 size={19} />
         </button>
       </div>
-      <div className="row" style={{ gap: 16, marginTop: 6 }}>
+      <div className="row wide" style={{ gap: 16, marginTop: 6 }}>
         <div className="avatar" style={{ width: 92, height: 92, borderRadius: 26, fontSize: 40, fontWeight: 300 }}>
           {p.name[0]?.toUpperCase()}
           <span className="online" />
@@ -136,6 +140,16 @@ export default function Profile() {
 
       <div className="card" style={{ padding: '4px 16px' }}>
         <div className="list">
+          {onlineOffered && (
+            <button className="list-row" onClick={() => setChoosing(true)}>
+              <span className="list-ic"><Camera size={18} /></span>
+              <span className="grow">
+                <span className="small bold" style={{ display: 'block' }}>Food photos</span>
+                <span className="tiny muted">{CHOICES[usesOnline(state) ? 'online' : 'device'].title}</span>
+              </span>
+              <ChevronRight size={18} color="#62786D" />
+            </button>
+          )}
           <div className="list-row">
             <span className="list-ic">
               <AlarmClock size={18} />
@@ -168,7 +182,8 @@ export default function Profile() {
       >
         <LogOut size={17} /> Sign out & clear device data
       </button>
-      <div className="disclaimer">NutriSense AI v2.0 · IDP P020 · General guidance, not a medical diagnosis</div>
+      {onlineOffered && <PhotoChoice open={choosing} onClose={() => setChoosing(false)} />}
+      <div className="disclaimer wide">{APP_NAME} {APP_VERSION} · IDP P020 · General guidance, not a medical diagnosis</div>
     </div>
   )
 }

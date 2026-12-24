@@ -1,5 +1,5 @@
 """
-NutriSense AI · IDP P020: Stage 2: data cleaning.
+Zaykly · IDP P020: Stage 2: data cleaning.
 
 Turns the raw food logs into a trustworthy table:
   1. normalise food names (case, spacing)

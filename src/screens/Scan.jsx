@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Zap, ZapOff, Apple, ScanBarcode, Tag, Images, Check, X, Camera, CameraOff, Loader2, ArrowRight, RotateCcw, ScanSearch, Search} from 'lucide-react'
+import { ArrowLeft, Zap, ZapOff, Apple, ScanBarcode, Tag, Images, Check, X, Camera, CameraOff, Loader2, ArrowRight, RotateCcw, ScanSearch, Search, ChevronDown } from 'lucide-react'
 import { useApp, useToast, todayKey } from '../store/AppStore'
 import { FoodImg, Stepper } from '../components/ui'
 import { api, STAGES } from '../services/api'
@@ -8,6 +8,8 @@ import { watchBarcode, validBarcode } from '../engine/barcode'
 import { trafficLights, LIGHT_LABEL } from '../engine/labelParse'
 import { productFood } from '../services/products'
 import { keepPhoto } from '../services/photo'
+import { onlineOffered, usesOnline } from '../services/plate'
+import { PhotoChoice, CHOICES } from '../components/PhotoChoice'
 import { FOOD_BY_ID } from '../data/foods'
 import { fmt, fitsDiet } from '../engine/nutrition'
 import { slotForNow } from '../engine/recommend'
@@ -31,7 +33,7 @@ export default function Scan() {
   const { state, dispatch } = useApp()
   const { showToast } = useToast()
   const [mode, setMode] = useState(['barcode', 'label'].includes(sp.get('mode')) ? sp.get('mode') : 'food')
-  const [phase, setPhase] = useState('idle') // idle | working | dish | unsure | nofood | missing | label | failed
+  const [phase, setPhase] = useState('idle') // idle | working | dish | plate | unsure | nofood | missing | label | failed
   const [stage, setStage] = useState(0)
   const [scan, setScan] = useState(null)
   const [pick, setPick] = useState(null)
@@ -42,6 +44,12 @@ export default function Scan() {
   const [flash, setFlash] = useState(false)
   const [live, setLive] = useState(false)
   const [camMsg, setCamMsg] = useState('')
+  const [torch, setTorch] = useState(false) // many tablets have no flash
+  const [fixedFocus, setFixedFocus] = useState(false)
+  const [plate, setPlate] = useState(null)
+  const [note, setNote] = useState('') // why the photo was checked here instead of online
+  const [choosing, setChoosing] = useState(false)
+  const online = usesOnline(state)
   const videoRef = useRef(null)
   const streamRef = useRef(null)
   const fileRef = useRef(null)
@@ -79,6 +87,9 @@ export default function Scan() {
         return
       }
       streamRef.current = stream
+      const can = stream.getVideoTracks()[0].getCapabilities?.() || {}
+      setTorch(!!can.torch)
+      setFixedFocus(!!can.focusMode && !can.focusMode.includes('continuous') && !can.focusMode.includes('single-shot'))
       setLive(true)
       setPhoto(null)
       setCamMsg('')
@@ -99,10 +110,7 @@ export default function Scan() {
 
   async function toggleTorch() {
     const track = streamRef.current?.getVideoTracks()[0]
-    if (!track?.getCapabilities?.().torch) {
-      showToast('This camera has no flash', 'info')
-      return
-    }
+    if (!track) return
     await track.applyConstraints({ advanced: [{ torch: !flash }] }).then(() => setFlash(!flash)).catch(() => showToast('Couldn’t switch the flash', 'info'))
   }
 
@@ -111,6 +119,8 @@ export default function Scan() {
     setScan(null)
     setPick(null)
     setLabel(null)
+    setPlate(null)
+    setNote('')
   }
 
   function retake() {
@@ -145,6 +155,16 @@ export default function Scan() {
     setStage(0)
     try {
       if (m === 'food') {
+        if (online) {
+          const p = await api.checkPlate(image).catch(() => null)
+          if (!alive.current) return
+          if (p?.items.length) {
+            setPlate({ ...p, off: [] })
+            setPhase('plate')
+            return
+          }
+          setNote(p ? 'The online check found nothing it knows, so I checked it here.' : 'The online check isn’t available right now, so I checked it here. That names one dish.')
+        }
         const r = await api.detectFood(image, setStage)
         if (!alive.current) return
         setScan(r)
@@ -196,6 +216,14 @@ export default function Scan() {
     const id = `scan_${Date.now()}`
     keepPhoto(id, photo)
     dispatch({ type: 'SCAN_DONE', detection: { id, name: plain(FOOD_BY_ID[foodId].name), conf: pick.conf, items: [{ foodId, servings: 1 }] } })
+    nav('/meal')
+  }
+
+  function acceptPlate() {
+    const id = `scan_${Date.now()}`
+    const items = plate.items.filter((i) => !plate.off.includes(i.foodId))
+    keepPhoto(id, photo)
+    dispatch({ type: 'SCAN_DONE', detection: { id, name: items.map((i) => plain(FOOD_BY_ID[i.foodId].name)).join(' + '), conf: null, items } })
     nav('/meal')
   }
 
@@ -251,7 +279,7 @@ export default function Scan() {
           <i className="bl" />
           <i className="br" />
           <span className={`split ${busy || (mode === 'barcode' && live) ? 'run' : ''}`} />
-          {phase === 'idle' && live && <span className="scan-hint">{HINT[mode]}</span>}
+          {phase === 'idle' && live && <span className="scan-hint">{mode === 'food' && online ? 'Fit the whole plate in the frame' : mode !== 'food' && fixedFocus ? 'Hold the pack about 25 cm away, in good light' : HINT[mode]}</span>}
         </div>
       )}
 
@@ -267,7 +295,12 @@ export default function Scan() {
         </div>
       )}
 
-      {busy && mode === 'food' && (
+      {busy && mode === 'food' && online && !note && (
+        <div className="stages" style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center' }} aria-live="polite">
+          <Loader2 size={16} className="spin" /> <span className="small bold">Looking at the whole plate</span>
+        </div>
+      )}
+      {busy && mode === 'food' && (!online || note) && (
         <div className="stages" aria-live="polite">
           {STAGES.map((s, i) => (
             <div key={s.id} className={`stage ${i === stage ? 'on' : i < stage ? 'done' : ''}`}>
@@ -285,6 +318,11 @@ export default function Scan() {
 
       {(phase === 'idle' || busy) && (
         <>
+          {phase === 'idle' && mode === 'food' && onlineOffered && (
+            <button className="photo-choice" onClick={() => setChoosing(true)}>
+              {CHOICES[online ? 'online' : 'device'].title} <ChevronDown size={16} />
+            </button>
+          )}
           {phase === 'idle' && (
             <div className="modes" role="tablist" aria-label="Scan mode">
               {[
@@ -310,13 +348,15 @@ export default function Scan() {
             <button className="shutter" aria-label={live ? 'Capture' : 'Choose a photo'} onClick={shoot} disabled={busy}>
               <span />
             </button>
-            <button className="side-btn" aria-label={flash ? 'Turn flash off' : 'Turn flash on'} onClick={toggleTorch} disabled={!live}>
+            <button className="side-btn" aria-label={flash ? 'Turn flash off' : 'Turn flash on'} onClick={toggleTorch} disabled={!live} style={{ visibility: torch ? 'visible' : 'hidden' }}>
               {flash ? <Zap size={20} /> : <ZapOff size={20} />}
             </button>
           </div>
         </>
       )}
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={onFile} aria-label="Photo from library" />
+
+      {onlineOffered && <PhotoChoice open={choosing} onClose={() => setChoosing(false)} />}
 
       {phase === 'nofood' && (
         <Message icon={<ScanSearch size={22} />} title="No food found" text="This doesn’t look like food. Fill the frame with your plate and keep it well lit.">
@@ -339,6 +379,7 @@ export default function Scan() {
             <div className="h3">Which one is it?</div>
             <div className="small muted">I’m not sure about this photo. These are my closest guesses.</div>
           </div>
+          {note && <div className="notice">{note}</div>}
           <div className="chips">
             {scan.picks.map((p) => (
               <button key={p.id} className="chip soft" onClick={() => choose(p)}>
@@ -353,9 +394,44 @@ export default function Scan() {
         </div>
       )}
 
-      {phase === 'dish' && pick && (
-        <div className="result-sheet">
+      {phase === 'plate' && plate && (
+        <div className="result-sheet scrolls">
           <div className="grab" />
+          <div>
+            <div className="h3">On your plate</div>
+            <div className="small muted">Untick anything that’s wrong. You set the amounts next.</div>
+          </div>
+          <div className="list">
+            {plate.items.map(({ foodId: id }) => {
+              const f = FOOD_BY_ID[id]
+              const on = !plate.off.includes(id)
+              return (
+                <button key={id} className="list-row" role="checkbox" aria-checked={on} onClick={() => setPlate({ ...plate, off: on ? [...plate.off, id] : plate.off.filter((x) => x !== id) })}>
+                  <FoodImg id={id} size={46} round alt="" />
+                  <span className="grow">
+                    <span className="bold ellipsis" style={{ display: 'block' }}>{plain(f.name)}</span>
+                    <span className="small muted">{fitsDiet(f, state.profile) ? `${f.serving} · ${fmt(f.n.kcal)} kcal` : 'Doesn’t match your diet or allergies'}</span>
+                  </span>
+                  <span className={`checkbox ${on ? 'on' : ''}`}>{on && <Check size={15} strokeWidth={3} />}</span>
+                </button>
+              )
+            })}
+          </div>
+          {plate.other.length > 0 && <div className="notice">Also seen, but not in my food list: {plate.other.join(', ')}.</div>}
+          <div className="row">
+            <button className="icon-btn ghost" aria-label="Retake photo" onClick={retake}><X size={20} /></button>
+            <button className="btn btn-primary grow" disabled={plate.off.length === plate.items.length} onClick={acceptPlate}>
+              Set amounts <span className="go"><ArrowRight size={18} /></span>
+            </button>
+          </div>
+          <div className="disclaimer">Named by an online AI model. It can be wrong, and it can’t see oil, salt or allergens.</div>
+        </div>
+      )}
+
+      {phase === 'dish' && pick && (
+        <div className="result-sheet scrolls">
+          <div className="grab" />
+          {note && <div className="notice">{note}</div>}
           <div className="row">
             <div className="grow">
               <div className="h2">{pick.name}</div>
@@ -419,7 +495,7 @@ export default function Scan() {
       )}
 
       {phase === 'label' && label && (
-        <div className="result-sheet" style={{ maxHeight: '84%', overflowY: 'auto' }}>
+        <div className="result-sheet scrolls">
           <div className="grab" />
           <div>
             <div className="h3">{label.found ? 'Check these values' : 'Couldn’t read the table'}</div>

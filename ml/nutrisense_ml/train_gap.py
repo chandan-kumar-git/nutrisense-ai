@@ -1,5 +1,5 @@
 """
-NutriSense AI · IDP P020: Stage 4a: nutrient-gap model.
+Zaykly · IDP P020: Stage 4a: nutrient-gap model.
 
 Task: from a person's profile and their first 3 days of logging, predict whether
 each nutrient will be adequate / need attention / be a higher priority over the

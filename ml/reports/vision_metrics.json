@@ -1,508 +1,561 @@
 {
-  "selected": "efficientnet_b0",
+  "selected": "mobilenet_v3_large",
   "selected_on": "validation top-1",
   "candidates": {
     "mobilenet_v3_large": {
-      "best_val_top1": 0.9009,
+      "best_val_top1": 0.7847,
       "history": [
         {
           "epoch": 1,
-          "train_loss": 2.5796,
-          "val_top1": 0.7391,
-          "val_top3": 0.8872,
-          "seconds": 89.5
+          "train_loss": 2.8259,
+          "val_top1": 0.6255,
+          "val_top3": 0.8148,
+          "seconds": 98.2
         },
         {
           "epoch": 2,
-          "train_loss": 1.3469,
-          "val_top1": 0.7716,
-          "val_top3": 0.9114,
-          "seconds": 58.0
+          "train_loss": 1.6941,
+          "val_top1": 0.6274,
+          "val_top3": 0.8051,
+          "seconds": 63.8
         },
         {
           "epoch": 3,
-          "train_loss": 1.1934,
-          "val_top1": 0.8239,
-          "val_top3": 0.9389,
-          "seconds": 53.5
+          "train_loss": 1.5081,
+          "val_top1": 0.6534,
+          "val_top3": 0.8167,
+          "seconds": 60.5
         },
         {
           "epoch": 4,
-          "train_loss": 1.064,
-          "val_top1": 0.8167,
-          "val_top3": 0.9373,
-          "seconds": 53.9
+          "train_loss": 1.3445,
+          "val_top1": 0.71,
+          "val_top3": 0.8599,
+          "seconds": 60.0
         },
         {
           "epoch": 5,
-          "train_loss": 0.9803,
-          "val_top1": 0.8608,
-          "val_top3": 0.9532,
-          "seconds": 53.1
+          "train_loss": 1.2068,
+          "val_top1": 0.722,
+          "val_top3": 0.8747,
+          "seconds": 62.7
         },
         {
           "epoch": 6,
-          "train_loss": 0.924,
-          "val_top1": 0.8514,
-          "val_top3": 0.9488,
-          "seconds": 51.5
+          "train_loss": 1.1108,
+          "val_top1": 0.7378,
+          "val_top3": 0.8752,
+          "seconds": 63.1
         },
         {
           "epoch": 7,
-          "train_loss": 0.868,
-          "val_top1": 0.885,
-          "val_top3": 0.962,
-          "seconds": 47.8
+          "train_loss": 1.0157,
+          "val_top1": 0.7336,
+          "val_top3": 0.8645,
+          "seconds": 64.6
         },
         {
           "epoch": 8,
-          "train_loss": 0.8294,
-          "val_top1": 0.8905,
-          "val_top3": 0.9637,
-          "seconds": 48.6
+          "train_loss": 0.9518,
+          "val_top1": 0.761,
+          "val_top3": 0.8812,
+          "seconds": 66.0
         },
         {
           "epoch": 9,
-          "train_loss": 0.81,
-          "val_top1": 0.8938,
-          "val_top3": 0.9642,
-          "seconds": 48.2
+          "train_loss": 0.8976,
+          "val_top1": 0.7596,
+          "val_top3": 0.8784,
+          "seconds": 66.8
         },
         {
           "epoch": 10,
-          "train_loss": 0.7852,
-          "val_top1": 0.8965,
-          "val_top3": 0.9648,
-          "seconds": 49.4
+          "train_loss": 0.8697,
+          "val_top1": 0.7791,
+          "val_top3": 0.8886,
+          "seconds": 65.2
         },
         {
           "epoch": 11,
-          "train_loss": 0.7797,
-          "val_top1": 0.9009,
-          "val_top3": 0.9653,
-          "seconds": 48.8
+          "train_loss": 0.8556,
+          "val_top1": 0.7833,
+          "val_top3": 0.8891,
+          "seconds": 66.5
         },
         {
           "epoch": 12,
-          "train_loss": 0.7758,
-          "val_top1": 0.8993,
-          "val_top3": 0.9642,
-          "seconds": 49.4
+          "train_loss": 0.8475,
+          "val_top1": 0.7847,
+          "val_top3": 0.8905,
+          "seconds": 66.2
         }
       ]
     },
     "efficientnet_b0": {
-      "best_val_top1": 0.9119,
+      "best_val_top1": 0.7828,
       "history": [
         {
           "epoch": 1,
-          "train_loss": 2.9957,
-          "val_top1": 0.7551,
-          "val_top3": 0.8965,
-          "seconds": 90.2
+          "train_loss": 3.2449,
+          "val_top1": 0.6432,
+          "val_top3": 0.806,
+          "seconds": 110.6
         },
         {
           "epoch": 2,
-          "train_loss": 1.4032,
-          "val_top1": 0.831,
-          "val_top3": 0.9466,
-          "seconds": 68.3
+          "train_loss": 1.779,
+          "val_top1": 0.6589,
+          "val_top3": 0.8232,
+          "seconds": 82.2
         },
         {
           "epoch": 3,
-          "train_loss": 1.2315,
-          "val_top1": 0.8409,
-          "val_top3": 0.9439,
-          "seconds": 68.5
+          "train_loss": 1.5658,
+          "val_top1": 0.6872,
+          "val_top3": 0.8436,
+          "seconds": 81.8
         },
         {
           "epoch": 4,
-          "train_loss": 1.1199,
-          "val_top1": 0.863,
-          "val_top3": 0.9565,
-          "seconds": 70.3
+          "train_loss": 1.3871,
+          "val_top1": 0.6951,
+          "val_top3": 0.8371,
+          "seconds": 82.4
         },
         {
           "epoch": 5,
-          "train_loss": 1.0336,
-          "val_top1": 0.8635,
-          "val_top3": 0.9609,
-          "seconds": 69.0
+          "train_loss": 1.2679,
+          "val_top1": 0.7378,
+          "val_top3": 0.8766,
+          "seconds": 82.6
         },
         {
           "epoch": 6,
-          "train_loss": 0.9617,
-          "val_top1": 0.8921,
-          "val_top3": 0.9686,
-          "seconds": 74.1
+          "train_loss": 1.1682,
+          "val_top1": 0.7619,
+          "val_top3": 0.8789,
+          "seconds": 78.9
         },
         {
           "epoch": 7,
-          "train_loss": 0.9256,
-          "val_top1": 0.8888,
-          "val_top3": 0.9615,
-          "seconds": 69.4
+          "train_loss": 1.0848,
+          "val_top1": 0.7513,
+          "val_top3": 0.8742,
+          "seconds": 78.5
         },
         {
           "epoch": 8,
-          "train_loss": 0.872,
-          "val_top1": 0.8987,
-          "val_top3": 0.967,
-          "seconds": 72.5
+          "train_loss": 1.0196,
+          "val_top1": 0.7499,
+          "val_top3": 0.8673,
+          "seconds": 78.1
         },
         {
           "epoch": 9,
-          "train_loss": 0.8407,
-          "val_top1": 0.9064,
-          "val_top3": 0.9686,
-          "seconds": 76.7
+          "train_loss": 0.9709,
+          "val_top1": 0.7805,
+          "val_top3": 0.8891,
+          "seconds": 78.0
         },
         {
           "epoch": 10,
-          "train_loss": 0.8259,
-          "val_top1": 0.9086,
-          "val_top3": 0.9697,
-          "seconds": 73.9
+          "train_loss": 0.9345,
+          "val_top1": 0.7828,
+          "val_top3": 0.8914,
+          "seconds": 77.7
         },
         {
           "epoch": 11,
-          "train_loss": 0.8141,
-          "val_top1": 0.9119,
-          "val_top3": 0.9714,
-          "seconds": 74.3
+          "train_loss": 0.9143,
+          "val_top1": 0.7782,
+          "val_top3": 0.8845,
+          "seconds": 77.7
         },
         {
           "epoch": 12,
-          "train_loss": 0.8104,
-          "val_top1": 0.9064,
-          "val_top3": 0.973,
-          "seconds": 74.5
+          "train_loss": 0.9082,
+          "val_top1": 0.7819,
+          "val_top3": 0.8882,
+          "seconds": 77.2
         }
       ]
     }
   },
-  "temperature": 0.7550825476646423,
-  "min_confidence": 0.73,
+  "temperature": 0.7974951267242432,
+  "min_confidence": 0.82,
   "test": {
-    "top1": 0.896,
-    "top3": 0.9711,
-    "macro_f1": 0.8826,
-    "calibration_error": 0.0194,
-    "n": 2732,
-    "standard_error_top1": 0.0058
+    "top1": 0.7871,
+    "top3": 0.9016,
+    "macro_f1": 0.7577,
+    "calibration_error": 0.0134,
+    "n": 3231,
+    "standard_error_top1": 0.0072
+  },
+  "test_by_source": {
+    "commons": {
+      "n": 667,
+      "top1": 0.6462,
+      "top3": 0.8156
+    },
+    "openimages": {
+      "n": 859,
+      "top1": 0.7066,
+      "top3": 0.8522
+    },
+    "sohl": {
+      "n": 1705,
+      "top1": 0.8827,
+      "top3": 0.9601
+    }
   },
   "app_rule_on_test": {
-    "precision_when_named": 0.9487,
-    "dishes_named": 0.8879,
-    "non_dishes_wrongly_named": 0.0411
+    "precision_when_named": 0.9518,
+    "dishes_named": 0.6181,
+    "non_dishes_wrongly_named": 0.0376
   },
   "onnx_agreement": 1.0,
   "per_class": {
     "aloo_gobi": {
-      "n": 20,
+      "n": 25,
       "recall": 0.8,
-      "precision": 0.842,
-      "most_confused_with": "pakora"
+      "precision": 0.714,
+      "most_confused_with": "aloo_masala"
     },
     "aloo_masala": {
-      "n": 21,
-      "recall": 0.952,
-      "precision": 0.952,
+      "n": 30,
+      "recall": 0.6,
+      "precision": 0.692,
       "most_confused_with": "aloo_gobi"
     },
     "bhindi": {
-      "n": 38,
-      "recall": 1.0,
-      "precision": 1.0,
-      "most_confused_with": null
+      "n": 48,
+      "recall": 0.938,
+      "precision": 0.882,
+      "most_confused_with": "dal_tadka"
     },
     "biryani": {
-      "n": 60,
-      "recall": 0.967,
-      "precision": 0.906,
-      "most_confused_with": "chicken_curry"
+      "n": 61,
+      "recall": 0.82,
+      "precision": 0.704,
+      "most_confused_with": "fried_rice"
     },
     "burger": {
       "n": 93,
-      "recall": 0.925,
-      "precision": 0.905,
-      "most_confused_with": "other_food"
-    },
-    "caesar_salad": {
-      "n": 93,
-      "recall": 0.925,
-      "precision": 0.869,
-      "most_confused_with": "green_salad"
+      "recall": 0.785,
+      "precision": 0.849,
+      "most_confused_with": "sandwich"
     },
     "chai": {
-      "n": 80,
-      "recall": 0.963,
-      "precision": 0.885,
-      "most_confused_with": "burger"
+      "n": 93,
+      "recall": 0.935,
+      "precision": 0.744,
+      "most_confused_with": "samosa"
     },
     "chicken_curry": {
-      "n": 25,
-      "recall": 0.44,
-      "precision": 0.611,
-      "most_confused_with": "mutton_curry"
+      "n": 44,
+      "recall": 0.591,
+      "precision": 0.456,
+      "most_confused_with": "fish_curry"
     },
     "chole": {
-      "n": 28,
-      "recall": 0.857,
-      "precision": 0.828,
+      "n": 36,
+      "recall": 0.694,
+      "precision": 0.676,
       "most_confused_with": "chole_bhature"
     },
     "chole_bhature": {
       "n": 93,
       "recall": 0.968,
-      "precision": 0.918,
+      "precision": 0.874,
       "most_confused_with": "chole"
     },
     "coconut_chutney": {
       "n": 20,
-      "recall": 0.85,
-      "precision": 1.0,
-      "most_confused_with": "dosa"
+      "recall": 0.95,
+      "precision": 0.905,
+      "most_confused_with": "pav_bhaji"
     },
     "dal_makhani": {
-      "n": 80,
-      "recall": 0.762,
-      "precision": 0.871,
+      "n": 83,
+      "recall": 0.904,
+      "precision": 0.904,
       "most_confused_with": "dal_tadka"
     },
     "dal_tadka": {
-      "n": 33,
-      "recall": 0.818,
-      "precision": 0.675,
-      "most_confused_with": "dal_makhani"
-    },
-    "dhokla": {
-      "n": 93,
-      "recall": 0.968,
-      "precision": 0.938,
+      "n": 18,
+      "recall": 0.5,
+      "precision": 0.474,
       "most_confused_with": "dosa"
     },
-    "dosa": {
-      "n": 87,
-      "recall": 0.966,
-      "precision": 0.933,
-      "most_confused_with": "dhokla"
-    },
-    "dum_aloo": {
-      "n": 21,
-      "recall": 0.714,
-      "precision": 0.833,
-      "most_confused_with": "aloo_masala"
-    },
-    "fish_curry": {
-      "n": 20,
-      "recall": 0.8,
-      "precision": 0.842,
+    "dhokla": {
+      "n": 85,
+      "recall": 0.953,
+      "precision": 0.9,
       "most_confused_with": "kadai_paneer"
     },
+    "dosa": {
+      "n": 78,
+      "recall": 0.91,
+      "precision": 0.816,
+      "most_confused_with": "idli"
+    },
+    "dum_aloo": {
+      "n": 28,
+      "recall": 0.679,
+      "precision": 0.864,
+      "most_confused_with": "mutton_curry"
+    },
+    "fish_curry": {
+      "n": 46,
+      "recall": 0.587,
+      "precision": 0.509,
+      "most_confused_with": "chicken_curry"
+    },
     "fried_rice": {
-      "n": 90,
-      "recall": 0.933,
-      "precision": 0.933,
-      "most_confused_with": "aloo_gobi"
+      "n": 79,
+      "recall": 0.81,
+      "precision": 0.81,
+      "most_confused_with": "biryani"
+    },
+    "fries": {
+      "n": 91,
+      "recall": 0.846,
+      "precision": 0.875,
+      "most_confused_with": "pasta"
     },
     "ghevar": {
-      "n": 19,
-      "recall": 0.895,
-      "precision": 1.0,
-      "most_confused_with": "chai"
+      "n": 21,
+      "recall": 0.619,
+      "precision": 0.867,
+      "most_confused_with": "biryani"
     },
     "green_chutney": {
       "n": 23,
-      "recall": 0.913,
-      "precision": 0.913,
-      "most_confused_with": "dosa"
-    },
-    "green_salad": {
-      "n": 93,
-      "recall": 0.925,
-      "precision": 0.887,
-      "most_confused_with": "caesar_salad"
-    },
-    "gulab_jamun": {
-      "n": 24,
       "recall": 1.0,
-      "precision": 0.96,
+      "precision": 1.0,
       "most_confused_with": null
     },
+    "gulab_jamun": {
+      "n": 51,
+      "recall": 0.882,
+      "precision": 0.818,
+      "most_confused_with": "aloo_gobi"
+    },
     "hummus": {
-      "n": 38,
-      "recall": 0.789,
-      "precision": 0.909,
-      "most_confused_with": "ice_cream"
+      "n": 28,
+      "recall": 0.5,
+      "precision": 0.326,
+      "most_confused_with": "rice"
     },
     "ice_cream": {
-      "n": 93,
-      "recall": 0.871,
-      "precision": 0.862,
+      "n": 91,
+      "recall": 0.637,
+      "precision": 0.853,
       "most_confused_with": "other_food"
     },
     "idli": {
-      "n": 75,
-      "recall": 0.92,
-      "precision": 0.932,
+      "n": 93,
+      "recall": 0.935,
+      "precision": 0.813,
       "most_confused_with": "chai"
     },
     "jalebi": {
       "n": 93,
-      "recall": 0.968,
-      "precision": 0.989,
-      "most_confused_with": "chicken_curry"
+      "recall": 0.935,
+      "precision": 0.926,
+      "most_confused_with": "gulab_jamun"
     },
     "kadai_paneer": {
-      "n": 57,
-      "recall": 0.912,
-      "precision": 0.776,
-      "most_confused_with": "dal_makhani"
+      "n": 60,
+      "recall": 0.8,
+      "precision": 0.738,
+      "most_confused_with": "chicken_curry"
     },
     "kathi_roll": {
-      "n": 82,
-      "recall": 0.915,
-      "precision": 0.938,
-      "most_confused_with": "aloo_gobi"
+      "n": 45,
+      "recall": 0.8,
+      "precision": 0.837,
+      "most_confused_with": "samosa"
     },
     "kebab": {
       "n": 18,
-      "recall": 0.944,
-      "precision": 0.895,
-      "most_confused_with": "roti"
+      "recall": 0.889,
+      "precision": 1.0,
+      "most_confused_with": "bhindi"
     },
     "kheer": {
-      "n": 20,
-      "recall": 0.8,
-      "precision": 0.8,
-      "most_confused_with": "fish_curry"
+      "n": 41,
+      "recall": 0.61,
+      "precision": 0.543,
+      "most_confused_with": "hummus"
     },
     "kulfi": {
-      "n": 57,
-      "recall": 0.842,
-      "precision": 0.941,
-      "most_confused_with": "dhokla"
+      "n": 67,
+      "recall": 0.761,
+      "precision": 0.911,
+      "most_confused_with": "chai"
     },
     "lassi": {
-      "n": 26,
-      "recall": 0.769,
-      "precision": 0.952,
+      "n": 40,
+      "recall": 0.8,
+      "precision": 0.842,
       "most_confused_with": "chai"
     },
     "modak": {
-      "n": 19,
-      "recall": 0.895,
-      "precision": 1.0,
+      "n": 31,
+      "recall": 0.871,
+      "precision": 0.818,
       "most_confused_with": "momos"
     },
     "momos": {
-      "n": 46,
-      "recall": 0.891,
-      "precision": 0.891,
+      "n": 81,
+      "recall": 0.901,
+      "precision": 0.88,
       "most_confused_with": "burger"
     },
     "mutton_curry": {
-      "n": 20,
-      "recall": 0.9,
-      "precision": 0.692,
-      "most_confused_with": "kadai_paneer"
+      "n": 30,
+      "recall": 0.7,
+      "precision": 0.84,
+      "most_confused_with": "chicken_curry"
     },
     "naan": {
-      "n": 93,
-      "recall": 0.86,
-      "precision": 0.941,
+      "n": 74,
+      "recall": 0.865,
+      "precision": 0.711,
       "most_confused_with": "roti"
+    },
+    "noodles": {
+      "n": 22,
+      "recall": 0.955,
+      "precision": 0.583,
+      "most_confused_with": "pasta"
     },
     "not_food": {
       "n": 93,
-      "recall": 0.978,
-      "precision": 0.968,
-      "most_confused_with": "ice_cream"
+      "recall": 0.903,
+      "precision": 0.84,
+      "most_confused_with": "chai"
+    },
+    "omelette": {
+      "n": 40,
+      "recall": 0.675,
+      "precision": 0.458,
+      "most_confused_with": "upma"
     },
     "other_food": {
-      "n": 53,
-      "recall": 0.585,
-      "precision": 0.66,
-      "most_confused_with": "caesar_salad"
+      "n": 93,
+      "recall": 0.333,
+      "precision": 0.633,
+      "most_confused_with": "not_food"
     },
     "pakora": {
-      "n": 93,
-      "recall": 0.903,
-      "precision": 0.884,
-      "most_confused_with": "biryani"
+      "n": 90,
+      "recall": 0.844,
+      "precision": 0.724,
+      "most_confused_with": "chai"
     },
     "palak_paneer": {
-      "n": 43,
-      "recall": 0.907,
-      "precision": 0.975,
-      "most_confused_with": "green_chutney"
-    },
-    "paneer_butter_masala": {
-      "n": 26,
-      "recall": 0.846,
-      "precision": 0.846,
+      "n": 49,
+      "recall": 0.98,
+      "precision": 0.96,
       "most_confused_with": "kadai_paneer"
     },
+    "paneer_butter_masala": {
+      "n": 30,
+      "recall": 0.533,
+      "precision": 0.889,
+      "most_confused_with": "chicken_curry"
+    },
     "pani_puri": {
-      "n": 41,
-      "recall": 0.976,
-      "precision": 0.976,
-      "most_confused_with": "momos"
+      "n": 46,
+      "recall": 0.826,
+      "precision": 0.826,
+      "most_confused_with": "aloo_gobi"
+    },
+    "paratha": {
+      "n": 20,
+      "recall": 0.65,
+      "precision": 0.591,
+      "most_confused_with": "roti"
+    },
+    "pasta": {
+      "n": 92,
+      "recall": 0.761,
+      "precision": 0.864,
+      "most_confused_with": "noodles"
     },
     "pav_bhaji": {
-      "n": 87,
-      "recall": 0.908,
-      "precision": 0.898,
-      "most_confused_with": "chole_bhature"
+      "n": 66,
+      "recall": 0.788,
+      "precision": 0.812,
+      "most_confused_with": "idli"
     },
     "pizza": {
       "n": 93,
-      "recall": 0.914,
-      "precision": 0.934,
-      "most_confused_with": "kadai_paneer"
+      "recall": 0.871,
+      "precision": 0.953,
+      "most_confused_with": "naan"
     },
     "poha": {
-      "n": 39,
-      "recall": 0.949,
-      "precision": 1.0,
+      "n": 54,
+      "recall": 0.87,
+      "precision": 0.904,
       "most_confused_with": "biryani"
     },
     "rajma": {
-      "n": 20,
-      "recall": 0.7,
-      "precision": 1.0,
-      "most_confused_with": "dal_makhani"
+      "n": 27,
+      "recall": 0.667,
+      "precision": 0.9,
+      "most_confused_with": "chicken_curry"
     },
     "ras_malai": {
-      "n": 20,
-      "recall": 0.9,
-      "precision": 0.9,
+      "n": 28,
+      "recall": 0.714,
+      "precision": 0.909,
       "most_confused_with": "kheer"
     },
     "rice": {
-      "n": 46,
-      "recall": 0.848,
-      "precision": 0.848,
+      "n": 71,
+      "recall": 0.761,
+      "precision": 0.692,
       "most_confused_with": "chicken_curry"
     },
     "roti": {
-      "n": 81,
-      "recall": 0.802,
-      "precision": 0.714,
-      "most_confused_with": "kathi_roll"
+      "n": 93,
+      "recall": 0.634,
+      "precision": 0.728,
+      "most_confused_with": "paratha"
+    },
+    "salad": {
+      "n": 92,
+      "recall": 0.565,
+      "precision": 0.897,
+      "most_confused_with": "hummus"
     },
     "samosa": {
-      "n": 69,
-      "recall": 0.971,
-      "precision": 0.944,
-      "most_confused_with": "chai"
+      "n": 79,
+      "recall": 0.924,
+      "precision": 0.785,
+      "most_confused_with": "chole_bhature"
+    },
+    "sandwich": {
+      "n": 91,
+      "recall": 0.648,
+      "precision": 0.819,
+      "most_confused_with": "burger"
+    },
+    "upma": {
+      "n": 14,
+      "recall": 0.143,
+      "precision": 0.25,
+      "most_confused_with": "biryani"
     },
     "vada_pav": {
-      "n": 37,
-      "recall": 0.946,
-      "precision": 0.946,
-      "most_confused_with": "burger"
+      "n": 10,
+      "recall": 0.6,
+      "precision": 0.429,
+      "most_confused_with": "pav_bhaji"
     }
   }
 }

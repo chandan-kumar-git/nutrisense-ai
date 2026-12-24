@@ -1,4 +1,4 @@
-import { FOOD_BY_ID } from '../data/foods'
+import { FOOD_BY_ID } from '../data/foods.js'
 
 export const NUTRIENTS = [
   { key: 'protein', label: 'Protein', unit: 'g', weight: 2, why: 'Builds and repairs muscle, skin, enzymes and hormones. Keeps you full longer.' },

@@ -44,8 +44,8 @@ export default function Nutrients() {
   }, [slot, state.profile, N.targets, N.gaps, focus.key])
 
   return (
-    <div className="screen stagger">
-      <div className="top-bar">
+    <div className="screen stagger cols">
+      <div className="top-bar wide">
         <button className="icon-btn" aria-label="Back" onClick={() => nav(-1)}>
           <ChevronLeft size={22} />
         </button>
@@ -54,7 +54,7 @@ export default function Nutrients() {
           <Info size={19} />
         </button>
       </div>
-      <Segmented options={['Today', '7-day avg']} value={view} onChange={setView} />
+      <div className="wide"><Segmented options={['Today', '7-day avg']} value={view} onChange={setView} /></div>
 
       {N.daysLogged === 0 && (
         <div className="card empty">
@@ -195,7 +195,7 @@ export default function Nutrients() {
         </button>
       )}
 
-      <div className="disclaimer">General guidance, not a medical diagnosis. {N.daysLogged} logged day(s) · ICMR-NIN 2020 RDAs.</div>
+      <div className="disclaimer wide">General guidance, not a medical diagnosis. {N.daysLogged} logged day(s) · ICMR-NIN 2020 RDAs.</div>
     </div>
   )
 }

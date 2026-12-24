@@ -1,4 +1,4 @@
-# NutriSense AI: machine-learning pipeline
+# Zaykly: machine-learning pipeline
 
 **IDP P020 · AI Nutrition Detection and Diet Suggestion using Deep Learning**
 Mentor: Dr. Vivek Sharma

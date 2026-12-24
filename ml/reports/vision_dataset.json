@@ -1,52 +1,88 @@
 {
   "threshold": 0.93,
-  "copies_grouped": 3730,
-  "dropped_conflicting_labels": 227,
+  "copies_grouped": 3318,
+  "dropped_conflicting_labels": 159,
+  "dropped_no_food": {
+    "kheer": 9,
+    "ice_cream": 15,
+    "ras_malai": 1,
+    "omelette": 8,
+    "idli": 5,
+    "biryani": 9,
+    "pani_puri": 8,
+    "burger": 12,
+    "pav_bhaji": 5,
+    "fries": 14,
+    "salad": 8,
+    "chai": 20,
+    "bhindi": 2,
+    "vada_pav": 1,
+    "pizza": 16,
+    "sandwich": 14,
+    "hummus": 6,
+    "modak": 9,
+    "fried_rice": 1,
+    "gulab_jamun": 2,
+    "dal_tadka": 5,
+    "naan": 10,
+    "ghevar": 1,
+    "samosa": 3,
+    "jalebi": 4,
+    "aloo_masala": 4,
+    "rice": 17,
+    "poha": 5,
+    "rajma": 3,
+    "fish_curry": 1,
+    "kulfi": 6,
+    "lassi": 2,
+    "momos": 2,
+    "roti": 9,
+    "pasta": 2,
+    "pakora": 8,
+    "dum_aloo": 2,
+    "chole": 3,
+    "upma": 1
+  },
   "classes": {
     "aloo_gobi": {
-      "test": 20,
-      "val": 13,
-      "train": 101
+      "test": 25,
+      "val": 17,
+      "train": 127
     },
     "aloo_masala": {
-      "test": 21,
-      "val": 14,
-      "train": 104
+      "test": 30,
+      "val": 20,
+      "train": 153
     },
     "bhindi": {
-      "test": 38,
-      "val": 25,
-      "train": 191
+      "test": 48,
+      "val": 32,
+      "train": 241
     },
     "biryani": {
-      "test": 60,
-      "val": 40,
-      "train": 300
+      "test": 61,
+      "val": 41,
+      "train": 305
     },
     "burger": {
       "test": 93,
       "val": 62,
       "train": 465
     },
-    "caesar_salad": {
+    "chai": {
       "test": 93,
       "val": 62,
       "train": 465
     },
-    "chai": {
-      "test": 80,
-      "val": 53,
-      "train": 398
-    },
     "chicken_curry": {
-      "test": 25,
-      "val": 16,
-      "train": 124
+      "test": 44,
+      "val": 30,
+      "train": 222
     },
     "chole": {
-      "test": 28,
-      "val": 18,
-      "train": 138
+      "test": 36,
+      "val": 24,
+      "train": 180
     },
     "chole_bhature": {
       "test": 93,
@@ -59,74 +95,74 @@
       "train": 102
     },
     "dal_makhani": {
-      "test": 80,
-      "val": 53,
-      "train": 400
+      "test": 83,
+      "val": 55,
+      "train": 416
     },
     "dal_tadka": {
-      "test": 33,
-      "val": 22,
-      "train": 168
+      "test": 18,
+      "val": 12,
+      "train": 90
     },
     "dhokla": {
-      "test": 93,
-      "val": 62,
-      "train": 465
+      "test": 85,
+      "val": 57,
+      "train": 427
     },
     "dosa": {
-      "test": 87,
-      "val": 58,
-      "train": 436
+      "test": 78,
+      "val": 52,
+      "train": 387
     },
     "dum_aloo": {
-      "test": 21,
-      "val": 14,
-      "train": 108
+      "test": 28,
+      "val": 19,
+      "train": 142
     },
     "fish_curry": {
-      "test": 20,
-      "val": 13,
-      "train": 99
+      "test": 46,
+      "val": 31,
+      "train": 233
     },
     "fried_rice": {
-      "test": 90,
+      "test": 79,
+      "val": 53,
+      "train": 394
+    },
+    "fries": {
+      "test": 91,
       "val": 60,
-      "train": 452
+      "train": 454
     },
     "ghevar": {
-      "test": 19,
-      "val": 13,
-      "train": 97
+      "test": 21,
+      "val": 14,
+      "train": 105
     },
     "green_chutney": {
       "test": 23,
       "val": 16,
       "train": 117
     },
-    "green_salad": {
-      "test": 93,
-      "val": 62,
-      "train": 465
-    },
     "gulab_jamun": {
-      "test": 24,
-      "val": 16,
-      "train": 121
+      "test": 51,
+      "val": 34,
+      "train": 256
     },
     "hummus": {
-      "test": 38,
-      "val": 25,
-      "train": 187
+      "test": 28,
+      "val": 19,
+      "train": 143
     },
     "ice_cream": {
+      "test": 91,
+      "val": 60,
+      "train": 454
+    },
+    "idli": {
       "test": 93,
       "val": 62,
       "train": 465
-    },
-    "idli": {
-      "test": 75,
-      "val": 50,
-      "train": 375
     },
     "jalebi": {
       "test": 93,
@@ -134,14 +170,14 @@
       "train": 465
     },
     "kadai_paneer": {
-      "test": 57,
-      "val": 38,
-      "train": 285
+      "test": 60,
+      "val": 40,
+      "train": 299
     },
     "kathi_roll": {
-      "test": 82,
-      "val": 55,
-      "train": 413
+      "test": 45,
+      "val": 30,
+      "train": 228
     },
     "kebab": {
       "test": 18,
@@ -149,74 +185,94 @@
       "train": 89
     },
     "kheer": {
-      "test": 20,
-      "val": 13,
-      "train": 98
+      "test": 41,
+      "val": 27,
+      "train": 205
     },
     "kulfi": {
-      "test": 57,
-      "val": 38,
-      "train": 285
+      "test": 67,
+      "val": 44,
+      "train": 333
     },
     "lassi": {
-      "test": 26,
-      "val": 17,
-      "train": 127
+      "test": 40,
+      "val": 27,
+      "train": 203
     },
     "modak": {
-      "test": 19,
-      "val": 13,
-      "train": 94
+      "test": 31,
+      "val": 21,
+      "train": 156
     },
     "momos": {
-      "test": 46,
-      "val": 30,
-      "train": 229
+      "test": 81,
+      "val": 54,
+      "train": 402
     },
     "mutton_curry": {
-      "test": 20,
-      "val": 13,
-      "train": 100
+      "test": 30,
+      "val": 20,
+      "train": 148
     },
     "naan": {
-      "test": 93,
-      "val": 62,
-      "train": 465
+      "test": 74,
+      "val": 49,
+      "train": 370
+    },
+    "noodles": {
+      "test": 22,
+      "val": 14,
+      "train": 109
     },
     "not_food": {
       "test": 93,
       "val": 62,
       "train": 465
     },
-    "other_food": {
-      "test": 53,
-      "val": 35,
-      "train": 263
+    "omelette": {
+      "test": 40,
+      "val": 27,
+      "train": 200
     },
-    "pakora": {
+    "other_food": {
       "test": 93,
       "val": 62,
       "train": 465
     },
+    "pakora": {
+      "test": 90,
+      "val": 60,
+      "train": 451
+    },
     "palak_paneer": {
-      "test": 43,
-      "val": 29,
-      "train": 217
+      "test": 49,
+      "val": 33,
+      "train": 247
     },
     "paneer_butter_masala": {
-      "test": 26,
-      "val": 17,
-      "train": 128
+      "test": 30,
+      "val": 20,
+      "train": 147
     },
     "pani_puri": {
-      "test": 41,
-      "val": 27,
-      "train": 205
+      "test": 46,
+      "val": 30,
+      "train": 228
+    },
+    "paratha": {
+      "test": 20,
+      "val": 13,
+      "train": 101
+    },
+    "pasta": {
+      "test": 92,
+      "val": 61,
+      "train": 461
     },
     "pav_bhaji": {
-      "test": 87,
-      "val": 58,
-      "train": 433
+      "test": 66,
+      "val": 44,
+      "train": 333
     },
     "pizza": {
       "test": 93,
@@ -224,44 +280,76 @@
       "train": 465
     },
     "poha": {
-      "test": 39,
-      "val": 26,
-      "train": 194
+      "test": 54,
+      "val": 36,
+      "train": 269
     },
     "rajma": {
-      "test": 20,
-      "val": 13,
-      "train": 100
+      "test": 27,
+      "val": 18,
+      "train": 133
     },
     "ras_malai": {
-      "test": 20,
-      "val": 13,
-      "train": 100
+      "test": 28,
+      "val": 19,
+      "train": 139
     },
     "rice": {
-      "test": 46,
-      "val": 30,
-      "train": 229
+      "test": 71,
+      "val": 48,
+      "train": 357
     },
     "roti": {
-      "test": 81,
-      "val": 54,
-      "train": 408
+      "test": 93,
+      "val": 62,
+      "train": 465
+    },
+    "salad": {
+      "test": 92,
+      "val": 61,
+      "train": 459
     },
     "samosa": {
-      "test": 69,
-      "val": 46,
-      "train": 343
+      "test": 79,
+      "val": 53,
+      "train": 395
+    },
+    "sandwich": {
+      "test": 91,
+      "val": 61,
+      "train": 454
+    },
+    "upma": {
+      "test": 14,
+      "val": 9,
+      "train": 70
     },
     "vada_pav": {
-      "test": 37,
-      "val": 25,
-      "train": 186
+      "test": 10,
+      "val": 6,
+      "train": 49
+    }
+  },
+  "sources": {
+    "train": {
+      "commons": 3438,
+      "sohl": 8342,
+      "openimages": 4388
+    },
+    "val": {
+      "commons": 478,
+      "sohl": 1102,
+      "openimages": 575
+    },
+    "test": {
+      "commons": 667,
+      "sohl": 1705,
+      "openimages": 859
     }
   },
   "totals": {
-    "train": 13659,
-    "val": 1817,
-    "test": 2732
+    "train": 16168,
+    "val": 2155,
+    "test": 3231
   }
 }

@@ -3,8 +3,11 @@
 // and the browser's SpeechRecognition on the web.
 import { Capacitor } from '@capacitor/core'
 
-export function voiceSupported() {
-  return Capacitor.isNativePlatform() || !!(window.SpeechRecognition || window.webkitSpeechRecognition)
+// Some devices, Fire tablets among them, may have no speech service, so the app asks before showing the button.
+export async function voiceSupported() {
+  if (!Capacitor.isNativePlatform()) return !!(window.SpeechRecognition || window.webkitSpeechRecognition)
+  const { SpeechRecognition } = await import('@capacitor-community/speech-recognition')
+  return SpeechRecognition.available().then((a) => a.available, () => false)
 }
 
 export async function startDictation({ base = '', onText, onEnd, onError }) {
@@ -20,7 +23,7 @@ export async function startDictation({ base = '', onText, onEnd, onError }) {
     }
     const avail = await SpeechRecognition.available()
     if (!avail.available) {
-      onError?.('Speech recognition is not available on this phone')
+      onError?.('Speech recognition is not available on this device')
       onEnd?.()
       return () => {}
     }

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/brand/wordmark.webp" alt="NutriSense AI" width="100%">
+<img src="docs/brand/wordmark.webp" alt="Zaykly" width="100%">
 
 **Snap or log a meal, find out which nutrients you're short on, and get Indian food suggestions that close the gap.**
 
@@ -8,13 +8,13 @@ AI Nutrition Detection and Diet Suggestion using Deep Learning · IDP P020 · Me
 
 [Try it in the browser](https://nutrisense-ai-p020.vercel.app) · [Download the Android APK](https://github.com/chandan-kumar-git/nutrisense-ai/releases/latest/download/NutriSense-AI.apk) (40.7 MB)
 
-<img src="docs/screenshots/desktop.png" alt="NutriSense AI in presentation mode: the phone app with the pipeline, navigator and activity panels" width="100%">
+<img src="docs/screenshots/desktop.png" alt="Zaykly in presentation mode: the phone app with the pipeline, navigator and activity panels" width="100%">
 
 </div>
 
 ## What it does
 
-NutriSense is not a calorie counter. It turns a photo or log of a meal into a decision: it estimates your requirements from your profile, finds possible gaps (iron, vitamin D, B12, protein, calcium, fiber…) and recommends specific Indian foods that close them, with the reason shown ("+38% iron").
+Zaykly is not a calorie counter. It turns a photo or log of a meal into a decision: it estimates your requirements from your profile, finds possible gaps (iron, vitamin D, B12, protein, calcium, fiber…) and recommends specific Indian foods that close them, with the reason shown ("+38% iron").
 
 ```
 profile → scan / log meal → requirement estimation → gap analysis → recommendations → coaching
@@ -42,6 +42,8 @@ profile → scan / log meal → requirement estimation → gap analysis → reco
     <td align="center"><img src="docs/screenshots/a22-product.png" width="200" alt="Packaged product"><br><sub><b>Packaged product</b><br>values, warnings, better options</sub></td>
   </tr>
 </table>
+
+<img src="docs/screenshots/tablet.png" alt="Zaykly on a tablet: side menu and two columns" width="100%">
 
 ## Install the Android app
 
@@ -73,12 +75,13 @@ adb install NutriSense-AI.apk
 | Nutrient profile | 11-nutrient gap analysis (adequate / needs attention / higher priority) with an action plan and food sources |
 | AI Coach | Chat in English and Hinglish, 25+ intents, voice input, tappable meal cards, medical-boundary handling |
 | Meal plan | 7-day plan optimised for your gaps, swap any meal, grocery list, export |
-| Profile and privacy | BMR, TDEE and RDA targets, consent status, working consent withdrawal, JSON data export, erase-all, daily reminders (Android) |
+| Profile and privacy | BMR, TDEE and RDA targets, consent withdrawal, JSON export and restore, erase-all, daily reminders (Android), [privacy policy](https://nutrisense-ai-p020.vercel.app/privacy.html) |
+| Tablets | Side menu and columns on Fire tablets and other large screens |
 | How the AI works | Steps, measured test results, what is and isn’t AI, limits |
 
 ## How it works
 
-Everything runs on the phone except one thing: when a barcode is not in the app’s own list, its number is sent to [Open Food Facts](https://world.openfoodfacts.org). There is no server of ours and no account.
+Everything runs on the phone except one thing: when a barcode is not in the app’s own list, its number is sent to [Open Food Facts](https://world.openfoodfacts.org). There is no account.
 
 | Part | How it is done | Code |
 |---|---|---|
@@ -93,17 +96,25 @@ Everything runs on the phone except one thing: when a barcode is not in the app�
 
 ### Food recognition results
 
-EfficientNet-B0, tested once on 2,732 photos that were never used in training:
+MobileNetV3-Large, tested on 3,231 photos that were never used in training:
 
 | | |
 |---|---|
-| Right on the first guess | **89.6%** |
-| Right in the top 3 | 97.1% |
-| Dishes it names by itself (otherwise it asks) | 88.8% |
-| Right when it names a dish by itself | 94.9% |
-| Other photos wrongly given a dish name | 4.1% |
+| Right on the first guess | **78.7%** |
+| Right in the top 3 | 90.2% |
+| Dishes it names by itself (otherwise it asks) | 61.8% |
+| Right when it names a dish by itself | 95.2% |
+| Other photos wrongly given a dish name | 3.8% |
 
-It knows 49 dishes and was trained on 13,659 photos, after 3,730 duplicates were removed. The weakest are chicken curry (44%), rajma (70%), dum aloo (71%), dal makhani (76%). The test photos come from the same public collections as the training photos, so expect lower accuracy on real canteen and home plates; that has not been measured yet. Details: [model card](ml/models/MODEL_CARD.md), [data sources and licences](ml/vision/README.md).
+It knows 55 dishes and was trained on 16,168 photos, after 3,318 near-copies were removed. Results depend on the photo: 88.3% on the SohlHealth set, 70.7% on Open Images and 64.6% on Wikimedia Commons, whose photos look most like everyday ones. The weakest dishes are upma (14%, only 14 test photos), dal tadka (50%), hummus (50%) and paneer butter masala (53%). Accuracy on real canteen and home plates has not been measured.
+
+Version 2.0 reported 89.6% on easier photos. Some of its training photos had no clear licence, so this model was trained again without them. On 1,064 Commons and Open Images test photos of the 49 dishes both know, version 2.0 gets 55.3% right and this one 67.4%.
+
+Details: [model card](ml/models/MODEL_CARD.md), [data sources and licences](ml/vision/README.md), [photo credits](ml/vision/photo_credits.csv).
+
+### Whole plate (optional, off in this build)
+
+A photo can also be checked by an open online model, Gemma 4, which can find several foods on one plate. The code is in [`server/`](server/README.md): a small Cloudflare Worker on the free plan. It is only offered to adults who agree to send the photo, and the app falls back to its own model when the online check fails. On 100 test photos it named the right dish in 77; the model in the app got 67 of the same photos. Its instructions were changed once after a first run on those photos (72 right), so 77 may be slightly high.
 
 ### Packaged food
 
@@ -113,7 +124,7 @@ Barcode reading was tested on 300 generated photos of real Indian product codes 
 
 ### What it does not do
 
-- It names one dish per photo. It does not find several items on a thali or weigh portions; you set the portion.
+- The model in the app names one dish per photo. It does not find several items on a thali or weigh portions; you set the portion.
 - 9 foods are computed from the Indian Nutrient Databank. The other 116 were compiled from IFCT 2017 and USDA references without noting each entry. Of 39 we compared with the databank, 22 are within 25% on energy; rich curries, lassi and kheer are much higher than its recipes (`ml/data/knowledge_base/source_check.json`).
 - Product data is typed in by volunteers. Check it against the pack, above all for allergies.
 - Label reading needs a flat, sharp, well-lit photo. Creased or glossy packs often fail, so every value can be edited before it is saved.
@@ -142,6 +153,8 @@ npx cap sync android
 cd android && ./gradlew assembleDebug
 # -> android/app/build/outputs/apk/debug/app-debug.apk
 ```
+
+The store bundle (`./gradlew bundleRelease`) uses the id `com.zaykly.app` and needs your own `android/keystore.properties`.
 
 ## Design
 

@@ -1,5 +1,5 @@
 """
-NutriSense AI · IDP P020: Stage 3: feature engineering.
+Zaykly · IDP P020: Stage 3: feature engineering.
 
 Gap dataset (one row per user-window)
   inputs : profile (age, sex, BMI, activity, diet, goal) + the first `history_days`

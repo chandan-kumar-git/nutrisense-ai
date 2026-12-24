@@ -4,6 +4,7 @@ import { classify, loadVision } from '../engine/vision'
 import { readBarcodeFromImage } from '../engine/barcode'
 import { readLabel } from '../engine/ocr'
 import { findProduct } from './products'
+import { checkPlate } from './plate'
 import { searchCatalog, sameProduct, betterOptions } from './catalog'
 import { coachReply } from '../engine/brain'
 import { generatePlan } from '../engine/recommend'
@@ -56,6 +57,9 @@ export const api = {
     const r = await run('device', 'Food recognition', () => classify(image, { onStage }), (x) => (x.status === 'none' ? 'no food in the photo' : `${DISHES[x.top[0].id].name} ${pctOf(x.top[0].conf)}${x.status === 'unsure' ? ' · not sure' : ''}`))
     return { status: r.status, ms: r.ms, picks: r.top.map((t) => ({ ...DISHES[t.id], conf: t.conf })) }
   },
+
+  // -> { items: [{ foodId, servings }], other: [name] }
+  checkPlate: (image) => run('internet', 'Whole plate check', () => checkPlate(image), (x) => `${x.items.length} foods named`),
 
   findBarcode: (image) => run('device', 'Barcode reading', () => readBarcodeFromImage(image), (c) => c || 'no barcode found'),
   async findProduct(code, mine) {

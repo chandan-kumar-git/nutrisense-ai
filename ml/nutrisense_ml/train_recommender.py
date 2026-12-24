@@ -1,5 +1,5 @@
 """
-NutriSense AI · IDP P020: Stage 4b: meal-suggestion acceptance model.
+Zaykly · IDP P020: Stage 4b: meal-suggestion acceptance model.
 
 Task: given a meal the app is about to suggest and what we know about the user
 (habits from their first week of logs, goal, diet), predict whether they will

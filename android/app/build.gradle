@@ -1,14 +1,20 @@
 apply plugin: 'com.android.application'
 
+// Store releases are signed with a private key that is not in this repository. keystore.properties holds
+// storeFile, storePassword, keyAlias and keyPassword; without it only debug builds are signed.
+def signingFile = rootProject.file('keystore.properties')
+def signing = new Properties()
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
 android {
     namespace = "com.p020.nutrisense"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.p020.nutrisense"
+        applicationId "com.zaykly.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "2.0"
+        versionCode 3
+        versionName "2.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,12 +22,29 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (signingFile.exists()) {
+            release {
+                storeFile file(signing.storeFile)
+                storePassword signing.storePassword
+                keyAlias signing.keyAlias
+                keyPassword signing.keyPassword
+            }
+        }
+    }
     buildTypes {
         release {
+            if (signingFile.exists()) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+}
+
+// The APK shared on GitHub (a debug build) keeps its first id, so it still installs over older versions.
+// App stores get com.zaykly.app.
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { it.applicationId.set("com.p020.nutrisense") }
 }
 
 repositories {

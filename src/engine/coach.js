@@ -577,7 +577,7 @@ function medicalReply(text, ctx, hi) {
   return {
     intent: 'medical',
     text: `${hi ? 'Ye ek medical topic hai.' : 'That’s a medical topic, so I’ll be careful here.'} I can’t diagnose or manage **${topic}**, and my targets are estimates for healthy adults.\n${general}\nPlease talk to a **doctor or registered dietitian** for advice that fits your reports and medicines.`,
-    tips: ['NutriSense AI gives general nutrition guidance. It is not a medical diagnosis system.'],
+    tips: ['This app gives general nutrition guidance. It is not a medical diagnosis system.'],
     actions: [{ label: 'Read medical disclaimer', to: '/privacy' }],
     boundary: true,
   }

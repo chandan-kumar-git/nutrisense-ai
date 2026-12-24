@@ -1,5 +1,5 @@
 """
-NutriSense AI · IDP P020: custom estimators shared by training and inference.
+Zaykly · IDP P020: custom estimators shared by training and inference.
 """
 
 import numpy as np

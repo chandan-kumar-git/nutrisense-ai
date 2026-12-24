@@ -35,7 +35,7 @@ function MealDetails({ source }) {
     if (source === 'scan') {
       const d = state.lastDetection
       if (!d) return null
-      return { name: d.name, items: d.items.map((i) => ({ foodId: i.foodId, servings: i.servings })), match: Math.round(d.conf * 100), photo: photoFor(d.id), src: 'scan' }
+      return { name: d.name, items: d.items.map((i) => ({ foodId: i.foodId, servings: i.servings })), match: d.conf ? Math.round(d.conf * 100) : null, photo: photoFor(d.id), src: 'scan' }
     }
     if (source === 'meal') {
       const m = MEAL_BY_ID[params.mealId]
@@ -78,7 +78,7 @@ function MealDetails({ source }) {
   const unknown = new Set(items.flatMap((i) => NUTRIENTS.filter((n) => FOOD_BY_ID[i.foodId].n[n.key] == null).map((n) => n.key)))
   const microShown = showAll ? micro : micro.slice(0, 4)
   const [title, ...restParts] = base.name.split(/\s\+\s/)
-  const subtitle = restParts.length ? `with ${restParts.join(' & ')}` : base.serving || (base.match ? 'Scanned plate' : 'Single serving')
+  const subtitle = restParts.length ? `with ${restParts.join(' & ')}` : base.serving || (base.src === 'scan' ? 'Scanned plate' : 'Single serving')
   const slotLabel = SLOTS.find((s) => s.id === slot).label
 
   function add() {
@@ -94,7 +94,7 @@ function MealDetails({ source }) {
   }
 
   return (
-    <div className="screen bleed no-nav" style={{ paddingBottom: 32 }}>
+    <div className="screen bleed no-nav split-view" style={{ paddingBottom: 32 }}>
       <div className="hero-photo">
         <img src={base.photo || foodPhoto(mainFoodId(items))} alt={base.name} />
         <div className="scrim" />

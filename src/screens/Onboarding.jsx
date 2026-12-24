@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, ArrowLeft, Sparkles, Flame, ShieldCheck, Activity, Droplet } from 'lucide-react'
+import { APP_NAME } from '../data/app'
 import { useApp } from '../store/AppStore'
 import { Checkbox, Toggle, Sheet, GBar, foodPhoto } from '../components/ui'
-import { PolicyText } from './Privacy'
+import { PolicyText, RestoreButton } from './Privacy'
 import { ACTIVITY, GOALS, DIETS, ALLERGENS, computeTargets, bmi, bmiCategory, fmt } from '../engine/nutrition'
 
 const DEMO = { name: 'Aarav', age: 21, gender: 'male', heightCm: 172, weightKg: 68, activity: 'light', diet: 'veg', goal: 'maintain', allergies: [] }
@@ -47,8 +48,8 @@ export default function Onboarding() {
         </div>
         <div className="col" style={{ gap: 10, marginTop: 6 }}>
           <div className="row" style={{ gap: 8 }}>
-            <span className="avatar" style={{ width: 30, height: 30, fontSize: 14 }}>N</span>
-            <span className="bold">NutriSense AI</span>
+            <span className="avatar" style={{ width: 30, height: 30, fontSize: 14 }}>{APP_NAME[0]}</span>
+            <span className="bold">{APP_NAME}</span>
           </div>
           <div style={{ fontSize: 40, fontWeight: 700, lineHeight: 1, letterSpacing: '-0.035em' }}>
             Know what you eat.
@@ -67,6 +68,7 @@ export default function Onboarding() {
           <button className="btn btn-outline block" onClick={() => finish(DEMO, true, { terms: true, processing: true, medical: true })}>
             Explore with a demo profile
           </button>
+          <RestoreButton className="link-btn">Restore from a backup</RestoreButton>
           <div className="disclaimer">General guidance, not a medical diagnosis</div>
         </div>
       </div>

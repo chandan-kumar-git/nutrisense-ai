@@ -110,15 +110,15 @@ export default function Progress() {
   const wDelta = weights.length > 1 ? weights[weights.length - 1].kg - weights[0].kg : 0
 
   return (
-    <div className="screen stagger">
-      <div className="top-bar">
+    <div className="screen stagger cols">
+      <div className="top-bar wide">
         <span style={{ width: 44 }} />
         <div className="title-sm">Statistic</div>
         <button className="icon-btn" aria-label="Nutrient profile" onClick={() => nav('/nutrients')}>
           <MoreHorizontal size={20} />
         </button>
       </div>
-      <Segmented options={['Day', 'Week', 'Month', 'Year']} value={period} onChange={(p) => { setPeriod(p); setSel(null) }} />
+      <div className="wide"><Segmented options={['Day', 'Week', 'Month', 'Year']} value={period} onChange={(p) => { setPeriod(p); setSel(null) }} /></div>
 
       <div className="card">
         <div className="between">

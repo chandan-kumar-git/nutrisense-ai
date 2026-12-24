@@ -4,6 +4,7 @@ import { FOODS } from '../data/foods'
 import { MEALS } from '../data/meals'
 import { DISHES } from '../data/dishes'
 import { NUTRIENTS } from '../engine/nutrition'
+import { onlineOffered } from '../services/plate'
 import CHECK from '../../ml/data/knowledge_base/source_check.json'
 
 const STEPS = [
@@ -18,6 +19,7 @@ const STEPS = [
 
 const METHODS = [
   ['Naming the dish', 'Deep learning', 'Trained convolutional network'],
+  ...(onlineOffered ? [['Whole plate photos (optional)', 'Online AI model', 'Gemma 4, a general model by Google, run on Cloudflare. Not trained by us, and its amounts are only a starting point']] : []),
   ['Barcodes', 'ZXing + Open Food Facts', '32,000 Indian products in the app, others online'],
   ['Nutrition labels', 'Tesseract OCR', 'Text recognition, you check the result'],
   ['Needs, gaps and meal ideas', 'Published formulas and rules', 'No machine learning'],
@@ -94,7 +96,7 @@ export default function HowItWorks() {
 
       <div className="section-title">Known limits</div>
       <div className="card col small" style={{ gap: 8, lineHeight: 1.5 }}>
-        <div>• It names one dish per photo. For a thali, scan or search each item.</div>
+        <div>• On the device it names one dish per photo. For a thali, {onlineOffered ? 'choose “Whole plate”, or ' : ''}scan or search each item.</div>
         <div>• Mixed dishes vary by recipe; values are averages.</div>
         <div>• Product data is typed in by Open Food Facts volunteers. About half the Indian packs in the app have no nutrition values yet; scan the label to add them.</div>
         <div>• RDAs are population estimates for healthy adults, not prescriptions.</div>

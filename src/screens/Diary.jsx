@@ -66,15 +66,15 @@ export default function Diary() {
         </div>
       </div>
 
-      <div className="col" style={{ padding: '18px 20px 0', gap: 14 }}>
-        <div className="chips scroll-x">
+      <div className="col tiles" style={{ padding: '18px 20px 0', gap: 14 }}>
+        <div className="chips scroll-x wide">
           {[{ id: 'all', label: 'All' }, ...SLOTS].map((s) => (
             <button key={s.id} className={`chip ${filter === s.id ? 'lime' : ''}`} style={filter === s.id ? { boxShadow: 'inset 0 0 0 2px #121412' } : { boxShadow: 'var(--shadow)' }} onClick={() => setFilter(s.id)} aria-pressed={filter === s.id}>
               {s.label}
             </button>
           ))}
         </div>
-        <div className="between">
+        <div className="between wide">
           <span className="bold">{filter === 'all' ? 'All meals' : SLOTS.find((s) => s.id === filter).label}</span>
           <button className="chip" style={{ boxShadow: 'none', background: 'none', padding: 0 }} onClick={() => setSortKcal(!sortKcal)}>
             <ArrowUpDown size={14} /> {sortKcal ? 'Most calorie' : 'By time'}
@@ -82,7 +82,7 @@ export default function Diary() {
         </div>
 
         {groups.length === 0 && (
-          <div className="card empty">
+          <div className="card empty wide">
             Nothing logged here yet.
             <div className="row">
               <button className="btn btn-primary sm" onClick={() => nav('/scan')}>
@@ -147,7 +147,7 @@ export default function Diary() {
           )
         })}
 
-        <button className="btn btn-primary block" onClick={() => nav(`/add?date=${selectedDate}${filter !== 'all' ? `&slot=${filter}` : ''}`)}>
+        <button className="btn btn-primary block wide" onClick={() => nav(`/add?date=${selectedDate}${filter !== 'all' ? `&slot=${filter}` : ''}`)}>
           <Plus size={18} /> Add food
         </button>
       </div>

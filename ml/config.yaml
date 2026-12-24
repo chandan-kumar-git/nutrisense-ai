@@ -1,4 +1,4 @@
-# NutriSense AI · IDP P020: pipeline configuration
+# Zaykly · IDP P020: pipeline configuration
 # Every stage reads from here so a run is reproducible end to end.
 
 seed: 2026

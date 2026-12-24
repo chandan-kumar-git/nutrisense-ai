@@ -1,5 +1,5 @@
 """
-NutriSense AI · IDP P020: inference demo with the trained models.
+Zaykly · IDP P020: inference demo with the trained models.
 
     python -m nutrisense_ml.predict                 # a random test user
     python -m nutrisense_ml.predict --user U00042

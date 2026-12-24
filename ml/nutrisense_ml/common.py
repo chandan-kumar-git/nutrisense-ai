@@ -1,5 +1,5 @@
 """
-NutriSense AI · IDP P020: shared paths, config, logging and nutrition maths.
+Zaykly · IDP P020: shared paths, config, logging and nutrition maths.
 
 The requirement formulas mirror the app (src/engine/nutrition.js):
 Mifflin-St Jeor BMR × activity factor ± goal, and ICMR-NIN 2020 RDAs.

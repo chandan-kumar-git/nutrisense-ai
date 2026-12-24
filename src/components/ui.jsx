@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { ChevronLeft, House, ChartColumn, ScanLine, MessageCircle, User, Check, Minus, Plus, Info, ArrowUpRight } from 'lucide-react'
+import { ChevronLeft, House, ChartColumn, Utensils, CalendarDays, ScanLine, MessageCircle, User, Check, Minus, Plus, Info, ArrowUpRight } from 'lucide-react'
 import { useToast } from '../store/AppStore'
 import { FOOD_BY_ID } from '../data/foods'
 
@@ -210,25 +210,30 @@ export function Rich({ text }) {
 
 const NAV = [
   { to: '/', label: 'Home', Icon: House },
+  { to: '/diary', label: 'Diary', Icon: Utensils, rail: true },
   { to: '/progress', label: 'Progress', Icon: ChartColumn },
   { to: '/scan', fab: true },
+  { to: '/plan', label: 'Meals', Icon: CalendarDays, rail: true },
   { to: '/coach', label: 'Coach', Icon: MessageCircle },
   { to: '/profile', label: 'Profile', Icon: User },
 ]
 
-export function BottomNav() {
+// A bar at the bottom; on a tablet held sideways it becomes a labelled menu on the left with more entries.
+export function BottomNav({ railOnly }) {
   const nav = useNavigate()
   const { pathname } = useLocation()
   return (
-    <nav className="bottom-nav" aria-label="Main">
+    <nav className={`bottom-nav ${railOnly ? 'rail-only' : ''}`} aria-label="Main">
       {NAV.map((n) =>
         n.fab ? (
           <button key={n.to} className="scan-fab" aria-label="Scan food" onClick={() => nav('/scan')}>
             <ScanLine size={26} strokeWidth={2} />
+            <span className="nl" aria-hidden="true">Scan</span>
           </button>
         ) : (
-          <button key={n.to} className={`nav-item ${pathname === n.to ? 'on' : ''}`} onClick={() => nav(n.to)} aria-current={pathname === n.to ? 'page' : undefined} aria-label={n.label} title={n.label}>
+          <button key={n.to} className={`nav-item ${n.rail ? 'rail-item' : ''} ${pathname === n.to ? 'on' : ''}`} onClick={() => nav(n.to)} aria-current={pathname === n.to ? 'page' : undefined} aria-label={n.label} title={n.label}>
             <n.Icon size={22} strokeWidth={pathname === n.to ? 2.3 : 1.9} />
+            <span className="nl" aria-hidden="true">{n.label}</span>
           </button>
         ),
       )}

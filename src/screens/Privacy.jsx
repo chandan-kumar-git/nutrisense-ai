@@ -1,33 +1,73 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Download, Trash2, ShieldCheck, Lock, Eye, FileText } from 'lucide-react'
+import { Download, Upload, Trash2, ShieldCheck, Lock, Eye, FileText } from 'lucide-react'
 import { useApp, useToast } from '../store/AppStore'
 import { TopBar, Sheet } from '../components/ui'
 import { saveText } from '../services/files'
 import { disableReminders } from '../services/reminders'
+import { readBackup } from '../store/backup'
+import { POLICY, CONTACT_URL } from '../data/policy'
+import { SUPPORT_EMAIL } from '../data/app'
+import { usesOnline } from '../services/plate'
 
 export function PolicyText() {
   return (
     <div className="legal">
-      <h4>1. What we collect</h4>
-      <p>Profile details (age, sex, height, weight, activity, diet, allergies), meals you log or photograph, water intake and weight entries. We collect only what is needed to estimate nutrition (data minimisation).</p>
-      <h4>2. Why we use it</h4>
-      <p>To estimate your energy and nutrient requirements, identify possible gaps and suggest foods and meals. We do not sell your data or use it for advertising.</p>
-      <h4>3. Where it is stored</h4>
-      <p>Everything you enter is stored on this device only. There is no account and no server of ours. Photos are analysed on the device, are never uploaded, and are not kept after the scan.</p>
-      <h4>4. What leaves the device</h4>
-      <p>Common Indian products are found in a list inside the app. If a barcode isn’t there with its values, its number is sent to Open Food Facts (openfoodfacts.org), a public food database, which also sees your internet address, as any website does. Product photos load from there too. Your profile, meals and photos are not sent. If you use voice input, your phone’s or browser’s own speech service turns the audio into text and may process it online.</p>
-      <h4>5. Your rights (DPDP Act, 2023)</h4>
-      <p>You can access, correct, export and erase your data at any time, and withdraw consent. Withdrawing consent pauses the app: nothing is analysed until you consent again, and you can still export or erase your data. The app has no analytics or tracking.</p>
-      <h4>6. Medical disclaimer</h4>
-      <p>NutriSense AI provides general nutrition information for healthy adults. It is <b>not</b> a medical device, does not diagnose, treat or prevent any disease, and does not replace advice from a doctor or registered dietitian. Do not change medication or a prescribed diet based on this app. If you are pregnant, breastfeeding, under 18, or managing a medical condition, consult a professional.</p>
-      <h4>7. Responsible AI</h4>
-      <p>Food recognition and portion estimates can be wrong. Every photo result shows a confidence score, says when it is unsure, and can be corrected. Recommendations are explainable: the app shows which nutrient gap each suggestion targets.</p>
-      <h4>8. Children</h4>
-      <p>The app is intended for users aged 13+. Users under 18 should use it with a parent or guardian.</p>
-      <h4>9. Contact</h4>
-      <p>Grievance officer (project team, Law): privacy@nutrisense.example</p>
+      {POLICY.map(([title, text], i) => (
+        <div key={title}>
+          <h4>{i + 1}. {title}</h4>
+          <p>{text}</p>
+        </div>
+      ))}
+      <p><a href={CONTACT_URL}>{SUPPORT_EMAIL}</a></p>
     </div>
+  )
+}
+
+// Button that reads an exported file. Replacing existing data is confirmed first.
+export function RestoreButton({ className = 'btn btn-light block', children }) {
+  const nav = useNavigate()
+  const { state, dispatch } = useApp()
+  const { showToast } = useToast()
+  const file = useRef()
+  const [found, setFound] = useState(null)
+  const count = (s) => Object.values(s.logs).flat().length
+
+  function apply(next) {
+    disableReminders().catch(() => {})
+    dispatch({ type: 'RESTORE', state: next })
+    setFound(null)
+    showToast(`Restored ${count(next)} food items`)
+    nav('/', { replace: true })
+  }
+
+  async function pick(e) {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    try {
+      if (f.size > 20e6) throw new Error('This file is too large to be a backup.')
+      const next = readBackup(await f.text())
+      if (state.onboarded) setFound(next)
+      else apply(next)
+    } catch (err) {
+      showToast(err.message, 'info')
+    }
+  }
+
+  return (
+    <>
+      <input ref={file} type="file" accept=".json,application/json" hidden aria-label="Backup file" onChange={pick} />
+      <button className={className} onClick={() => file.current.click()}>{children}</button>
+      <Sheet open={!!found} onClose={() => setFound(null)}>
+        <div className="title-sm">Replace what’s on this device?</div>
+        <div className="small muted" style={{ lineHeight: 1.5 }}>
+          {found && `The backup has ${count(found)} food items over ${Object.keys(found.logs).length} days for ${found.profile.name}. It replaces the ${count(state)} items here now.`}
+        </div>
+        <button className="btn btn-primary block" onClick={() => apply(found)}>Restore this backup</button>
+        <button className="btn btn-light block" onClick={() => setFound(null)}>Cancel</button>
+      </Sheet>
+    </>
   )
 }
 
@@ -54,7 +94,7 @@ export default function Privacy() {
           <Lock size={18} />
         </span>
         <div className="small" style={{ lineHeight: 1.5 }}>
-          <b>Your data stays on this device.</b> No account, no photo upload, no ads. Only barcodes the app doesn’t know are looked up online.
+          {usesOnline(state) ? <><b>Your diary stays on this device.</b> You chose “Whole plate”, so food photos are sent to be checked and are not kept. Change it in Profile, Food photos.</> : <><b>Your data stays on this device.</b> No account, no photo upload, no ads. Only barcodes the app doesn’t know are looked up online.</>}
         </div>
       </div>
 
@@ -83,8 +123,8 @@ export default function Privacy() {
                 style={{ marginTop: 10 }}
                 onClick={() => {
                   disableReminders().catch(() => {})
-                  dispatch({ type: 'SET_SETTINGS', patch: { reminders: false } })
-                  dispatch({ type: 'CONSENT', patch: { processing: false, withdrawnAt: new Date().toISOString() } })
+                  dispatch({ type: 'SET_SETTINGS', patch: { reminders: false, photoCheck: 'device' } })
+                  dispatch({ type: 'CONSENT', patch: { processing: false, online: null, withdrawnAt: new Date().toISOString() } })
                   showToast('Consent withdrawn. The app is paused.', 'info')
                 }}
               >
@@ -118,6 +158,7 @@ export default function Privacy() {
               <Trash2 size={17} /> Delete all
             </button>
           </div>
+          <RestoreButton><Upload size={17} /> Restore from a backup</RestoreButton>
         </>
       )}
 

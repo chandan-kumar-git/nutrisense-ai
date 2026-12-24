@@ -1,5 +1,5 @@
 """
-NutriSense AI · IDP P020: Stage 5: evaluation report.
+Zaykly · IDP P020: Stage 5: evaluation report.
 
 Reads the metrics written by the training stages and produces:
   reports/figures/*.png   model comparisons, confusion matrices, feature importance,
@@ -57,6 +57,9 @@ def vision_section() -> str:
     cands = "\n".join(f"| {k} | {c['best_val_top1']:.3f} |" for k, c in v["candidates"].items())
     weak = "\n".join(f"| {k} | {c['n']} | {c['recall']:.2f} | {c['precision']:.2f} | {c['most_confused_with'] or '–'} |"
                      for k, c in sorted(v["per_class"].items(), key=lambda x: x[1]["recall"])[:8])
+    label = {"sohl": "SohlHealth set", "openimages": "Open Images", "commons": "Wikimedia Commons"}
+    sources = "Same test, split by where the photo came from:\n\n| source | photos | top-1 | top-3 |\n|---|---|---|---|\n" + "\n".join(
+        f"| {label.get(k, k)} | {x['n']} | {x['top1']:.1%} | {x['top3']:.1%} |" for k, x in v["test_by_source"].items())
     return f"""**Task.** Name the dish in one photo: {len(v['per_class']) - 2} dishes plus "other food" and "not food". One label per photo; it does not find several items or weigh portions.
 **Data.** {ds['totals']['train']:,} train / {ds['totals']['val']:,} validation / {ds['totals']['test']:,} test photos from public collections (sources in `vision/README.md`). {ds['copies_grouped']:,} near-identical copies were removed first, so no test photo has a copy in training.
 **Selected:** `{v['selected']}` by validation accuracy. The test photos were used once, after that choice.
@@ -71,6 +74,8 @@ def vision_section() -> str:
 | right in the top 3 | {t['top3']:.1%} |
 | macro-F1 | {t['macro_f1']:.3f} |
 | calibration error | {t['calibration_error']:.3f} |
+
+{sources}
 
 **In the app.** A dish is named only at confidence ≥ {v['min_confidence']:.2f}; otherwise the app asks. On the test photos it names {r['dishes_named']:.1%} of dishes this way and is right {r['precision_when_named']:.1%} of those times. It wrongly names {r['non_dishes_wrongly_named']:.1%} of photos that show another food or no food.
 
@@ -167,7 +172,7 @@ def run() -> None:
     per = "\n".join(f"| {n} | {best_g['per_nutrient'][n]['macro_f1']:.3f} | {base_g['per_nutrient'][n]['macro_f1']:.3f} | {best_g['per_nutrient'][n]['accuracy']:.3f} |" for n in best_g["per_nutrient"])
     gap_rows = "\n".join(f"| {n} | {gr[n].get('cv_mean_macro_f1', '–')} | {gr[n]['test']['mean_macro_f1']:.3f} | {gr[n].get('test_share_mae', '–')} |" for n in names)
     rec_rows = "\n".join(f"| {n} | {rr[n].get('auc', '–')} | {rr[n].get('log_loss', '–')} | {rr[n]['hit_at_1']:.3f} |" for n in rr)
-    card = f"""# Model card: NutriSense AI
+    card = f"""# Model card: Zaykly
 
 *IDP P020 · AI Nutrition Detection and Diet Suggestion using Deep Learning · Mentor: Dr. Vivek Sharma*
 *Team: Garveet Singh, Vishwas Ahuja, Chandan Kumar, Reedima (CSE) · Prerna Singh, Mehak Kamboj (Law) · Kushagra Sharma (Management)*

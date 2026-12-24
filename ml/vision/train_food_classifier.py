@@ -1,5 +1,5 @@
 """
-NutriSense AI · IDP P020: food image classifier (transfer learning).
+Zaykly · IDP P020: food image classifier (transfer learning).
 
 Project : AI Nutrition Detection and Diet Suggestion using Deep Learning
 Mentor  : Dr. Vivek Sharma
@@ -45,6 +45,7 @@ class Photos:
 
         files = [(f, i) for i, c in enumerate(classes) for f in sorted((folder / c).glob("*.jpg"))]
         self.targets = [i for _, i in files]
+        self.source = [f.name.split("_")[0] for f, _ in files]
         self.data = list(pool.map(lambda x: x[0].read_bytes(), files))
         self.tf, self.pool, self.batch = transform, pool, batch
         self.weights = None
@@ -220,7 +221,7 @@ def named_stats(prob, y, classes, cut):
 
 def main() -> None:
     global DEVICE
-    ap = argparse.ArgumentParser(description="Train the NutriSense food classifier")
+    ap = argparse.ArgumentParser(description="Train the Zaykly food classifier")
     ap.add_argument("--data", type=Path, default=ROOT / "data" / "images")
     ap.add_argument("--backbones", nargs="+", default=["mobilenet_v3_large", "efficientnet_b0"])
     ap.add_argument("--epochs", type=int, default=12)
@@ -300,14 +301,18 @@ def main() -> None:
     test = {"top1": round(topk(lo, y, 1), 4), "top3": round(topk(lo, y, 3), 4), "macro_f1": round(sum(f1) / len(f1), 4), "calibration_error": round(ece, 4), "n": len(y),
             "standard_error_top1": round((topk(lo, y, 1) * (1 - topk(lo, y, 1)) / len(y)) ** 0.5, 4)}
     app_rule = named_stats(prob, y, classes, cut)
+    by_source = {}
+    for name in sorted(set(ld["test"].source)):    # photos from different places are not equally hard
+        m = torch.tensor([x == name for x in ld["test"].source])
+        by_source[name] = {"n": int(m.sum()), "top1": round(topk(lo[m], y[m], 1), 4), "top3": round(topk(lo[m], y[m], 3), 4)}
     meta = {"classes": classes, "temperature": round(temp, 4), "minConfidence": cut, "input": 224, "mean": MEAN, "std": STD, "backbone": winner,
             "trainedOn": time.strftime("%Y-%m-%d"), "photos": {k: len(v) for k, v in sets.items()}, "test": test, "appRule": app_rule,
             "recall": {c: v["recall"] for c, v in per.items()}}
     (APP_MODEL_DIR / "food_classifier.json").write_text(json.dumps(meta, indent=1))
     report = {"selected": winner, "selected_on": "validation top-1", "candidates": {k: {"best_val_top1": round(v[1], 4), "history": v[2]} for k, v in runs.items()},
-              "temperature": temp, "min_confidence": cut, "test": test, "app_rule_on_test": app_rule, "onnx_agreement": agree, "per_class": per}
+              "temperature": temp, "min_confidence": cut, "test": test, "test_by_source": by_source, "app_rule_on_test": app_rule, "onnx_agreement": agree, "per_class": per}
     (ROOT / "reports" / "vision_metrics.json").write_text(json.dumps(report, indent=2))
-    print(f"\nselected {winner} (val top1 {best_val:.3f}) | TEST {test} | rule@{cut} {app_rule} | onnx agreement {agree:.3f} | {onnx_path.stat().st_size / 1e6:.1f} MB")
+    print(f"\nselected {winner} (val top1 {best_val:.3f}) | TEST {test} | rule@{cut} {app_rule} | by source {by_source} | onnx agreement {agree:.3f} | {onnx_path.stat().st_size / 1e6:.1f} MB")
     print("weakest:", sorted(((v["recall"], c, v["most_confused_with"]) for c, v in per.items()))[:10])
 
 

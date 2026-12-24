@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ChevronLeft, Sparkles, Send, Mic, Square, Trash2, Plus, Lightbulb, ShieldAlert, ArrowRight } from 'lucide-react'
+import { APP_NAME } from '../data/app'
 import { useApp, useNutrition, useToast, todayKey } from '../store/AppStore'
 import { FoodImg, Rich } from '../components/ui'
 import { api } from '../services/api'
@@ -70,6 +71,11 @@ export default function Coach() {
     setBusy(false)
   }
 
+  const [canTalk, setCanTalk] = useState(false)
+  useEffect(() => {
+    voiceSupported().then(setCanTalk)
+  }, [])
+
   async function toggleMic() {
     if (listening) {
       stopRef.current?.()
@@ -114,7 +120,7 @@ export default function Coach() {
               <Sparkles size={14} color="#12372A" />
             </div>
             <div>
-              <div className="bold small">NutriSense Coach</div>
+              <div className="bold small">{APP_NAME} Coach</div>
               <div className="tiny" style={{ color: 'var(--leaf-deep)', fontWeight: 700 }}>{busy ? 'thinking…' : 'rule-based · works offline'}</div>
             </div>
           </div>
@@ -207,7 +213,7 @@ export default function Coach() {
       <div ref={endRef} />
 
       <div className="chip-dock" />
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 86, zIndex: 29, padding: '0 16px' }}>
+      <div style={{ position: 'absolute', left: 'var(--rail, 0px)', right: 0, bottom: 86, zIndex: 29, padding: '0 16px' }}>
         <div className="chips scroll-x" style={{ margin: 0, padding: '4px 0' }}>
           {chips.map((c) => (
             <button key={c} className="chip" style={{ boxShadow: 'var(--shadow)' }} onClick={() => send(c)} disabled={busy}>
@@ -224,7 +230,7 @@ export default function Coach() {
         }}
       >
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder={listening ? 'Listening… speak now' : 'Ask anything...'} aria-label="Message" />
-        {voiceSupported() && (
+        {canTalk && (
           <button type="button" className={`mic-btn ${listening ? 'on' : ''}`} aria-label={listening ? 'Stop dictation' : 'Start dictation'} aria-pressed={listening} onClick={toggleMic}>
             {listening ? <Square size={14} fill="currentColor" /> : <Mic size={17} />}
           </button>

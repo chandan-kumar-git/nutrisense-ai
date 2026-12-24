@@ -80,8 +80,8 @@ export default function Home() {
   const kcalPct = (N.totals.kcal / N.targets.kcal) * 100
 
   return (
-    <div className="screen stagger">
-      <div className="row" style={{ gap: 12 }}>
+    <div className="screen stagger cols">
+      <div className="row wide" style={{ gap: 12 }}>
         <div className="grow">
           <div className="small muted semibold">{greeting()} 👋</div>
           <div className="h1 ellipsis" style={{ fontSize: 28 }}>
@@ -95,7 +95,7 @@ export default function Home() {
       </div>
 
       {state.sample && (
-        <div className="notice" role="note">
+        <div className="notice wide" role="note">
           <FlaskConical size={18} style={{ flex: 'none' }} />
           <span className="grow">These are sample meals, not yours.</span>
           <button className="chip dark" onClick={() => { dispatch({ type: 'CLEAR_SAMPLE' }); showToast('Sample data removed') }}>Remove</button>
@@ -333,7 +333,7 @@ export default function Home() {
         </span>
         <ChevronRight size={20} />
       </button>
-      <div className="disclaimer">General guidance, not a medical diagnosis</div>
+      <div className="disclaimer wide">General guidance, not a medical diagnosis</div>
     </div>
   )
 }

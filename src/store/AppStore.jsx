@@ -2,36 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import { computeTargets, sumEntries, averageTotals, gapAnalysis, dailyScore } from '../engine/nutrition'
 import { seedHistory, seedWater, seedWeights, dateKey, addDays } from '../data/history'
 import { FOOD_BY_ID, registerCustomFoods } from '../data/foods'
+import { initial, migrate } from './backup'
 
 const STORAGE_KEY = 'nutrisense.v1'
-
-const initial = {
-  schema: 2,
-  onboarded: false,
-  sample: false, // demo data loaded
-  customFoods: {}, // packaged products the user logged
-  myProducts: {}, // barcode -> values the user read from a label
-  profile: null,
-  consent: null,
-  logs: {},
-  water: {},
-  weights: [],
-  plan: null,
-  chat: [],
-  scanCount: 0,
-  lastDetection: null,
-  readNotifs: [],
-  settings: { reminders: false, hinglish: true, units: 'metric' },
-  createdAt: null,
-}
-
-// Version 1 stored switches that did nothing (reminders, analytics) and kept the last scanned photo.
-export function migrate(saved) {
-  if (saved.schema === 2) return saved
-  const { analytics, ...consent } = saved.consent || {}
-  const { shareAnalytics, ...settings } = saved.settings || {}
-  return { ...saved, schema: 2, consent: saved.consent ? consent : null, settings: { ...initial.settings, ...settings, reminders: false }, lastDetection: null }
-}
 
 function load() {
   try {
@@ -113,6 +86,9 @@ function reducer(state, a) {
       return { ...state, settings: { ...state.settings, ...a.patch } }
     case 'CONSENT':
       return { ...state, consent: { ...state.consent, ...a.patch } }
+    case 'RESTORE':
+      registerCustomFoods(a.state.customFoods)
+      return a.state
     case 'RESET':
       return { ...initial }
     default:

@@ -1,4 +1,4 @@
-// NutriSense AI · IDP P020: exports the app's food knowledge base to JSON for the ML pipeline.
+// Zaykly · IDP P020: exports the app's food knowledge base to JSON for the ML pipeline.
 // Run from the project root:  node ml/scripts/export_knowledge_base.mjs
 import { build } from 'esbuild'
 import fs from 'node:fs'

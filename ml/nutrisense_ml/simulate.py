@@ -1,5 +1,5 @@
 """
-NutriSense AI · IDP P020: Stage 1: synthetic cohort simulator.
+Zaykly · IDP P020: Stage 1: synthetic cohort simulator.
 
 No real user data exists yet, so this stage generates a SYNTHETIC cohort that
 behaves like app users: each person has a profile, a set of habitual Indian

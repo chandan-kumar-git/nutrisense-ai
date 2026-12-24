@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, RefreshCw, Check, ShoppingCart, Download, Sparkles, Loader2, Shuffle, Flame, Clock, ArrowRight } from 'lucide-react'
 import { saveText } from '../services/files'
+import { APP_NAME } from '../data/app'
 import { useApp, useNutrition, useToast } from '../store/AppStore'
 import { Sheet, Checkbox, FoodImg, GBar } from '../components/ui'
 import { MEAL_BY_ID } from '../data/meals'
@@ -96,7 +97,7 @@ export default function Plan() {
   }
 
   function exportPlan() {
-    const lines = [`NutriSense AI · 7-day meal plan for ${state.profile.name}`, `Target: ${N.targets.kcal} kcal/day · Protein ${N.targets.protein} g`, '']
+    const lines = [`${APP_NAME} · 7-day meal plan for ${state.profile.name}`, `Target: ${N.targets.kcal} kcal/day · Protein ${N.targets.protein} g`, '']
     plan.days.forEach((d) => {
       lines.push(new Date(`${d.date}T00:00:00`).toDateString())
       SLOTS.forEach((s) => {
@@ -138,7 +139,7 @@ export default function Plan() {
         </div>
       </div>
 
-      <div className="col" style={{ padding: '18px 20px 0', gap: 14 }}>
+      <div className="col tiles" style={{ padding: '18px 20px 0', gap: 14 }}>
         {SLOTS.map((s) => {
           const ps = day.slots[s.id]
           const meal = MEAL_BY_ID[ps.mealId]
