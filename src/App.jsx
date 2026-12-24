@@ -17,6 +17,9 @@ const Coach = lazy(() => import('./screens/Coach'))
 const Plan = lazy(() => import('./screens/Plan'))
 const Profile = lazy(() => import('./screens/Profile'))
 const EditProfile = lazy(() => import('./screens/EditProfile'))
+import Crash from './components/Crash'
+import { goBack } from './services/back'
+
 const Privacy = lazy(() => import('./screens/Privacy'))
 const HowItWorks = lazy(() => import('./screens/HowItWorks'))
 const Notifications = lazy(() => import('./screens/Notifications'))
@@ -54,7 +57,7 @@ function LeftPanel() {
     <aside className="side left">
       <div className="side-card">
         <h1>AI Nutrition Detection & Diet Suggestion</h1>
-        <p>Interdisciplinary Design Project P020, 2026. Personalised nutrition guidance through deep learning. Mentor: Dr. Vivek Sharma · 4 CSE · 2 Law · 1 Management.</p>
+        <p>Interdisciplinary Design Project P020, 2026. Personalised nutrition guidance through deep learning. By Chandan Kumar. Mentor: Dr. Vivek Sharma.</p>
       </div>
       <div className="side-card">
         <div className="side-label">Live pipeline</div>
@@ -183,6 +186,8 @@ function PhoneApp() {
         <div className={`app ${hasNav ? 'has-nav' : ''}`}>
           <div className="scroll" id="scroller">
             <ScrollTop />
+            <BackButton />
+            <Crash path={pathname}>
             <Suspense fallback={<div className="screen" aria-busy="true" />}>
             <Routes>
               <Route path="/welcome" element={state.onboarded ? <Navigate to="/" replace /> : <Onboarding />} />
@@ -208,6 +213,7 @@ function PhoneApp() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             </Suspense>
+            </Crash>
           </div>
           {hasNav && <BottomNav railOnly={!NAV_ROUTES.includes(pathname)} />}
           <Toast />
@@ -215,6 +221,17 @@ function PhoneApp() {
       </div>
     </div>
   )
+}
+
+function BackButton() {
+  const { pathname } = useLocation()
+  const nav = useNavigate()
+  const { state } = useApp()
+  const paused = state.onboarded && !state.consent?.processing
+  useEffect(() => {
+    window.appBack = () => goBack({ pathname, hasIndex: window.history.state?.idx > 0, paused, nav })
+  }, [pathname, paused, nav])
+  return null
 }
 
 function ScrollTop() {

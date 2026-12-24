@@ -262,7 +262,7 @@ export default function Onboarding() {
         </span>
       </button>
       <Sheet open={policy} onClose={() => setPolicy(false)} label="Privacy policy">
-        <div className="h2">Privacy & terms</div>
+        <div className="h2">Privacy policy</div>
         <PolicyText />
         <button className="btn btn-primary block" onClick={() => setPolicy(false)}>
           Got it

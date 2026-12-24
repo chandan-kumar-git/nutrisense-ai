@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { Capacitor } from '@capacitor/core'
+import './compat'
 import App from './App'
 import '@fontsource-variable/urbanist'
 import './styles.css'

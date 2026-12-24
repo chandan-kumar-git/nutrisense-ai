@@ -106,7 +106,7 @@ export default function Privacy() {
               <span className="tiny muted">v{c.version || '1.0'} · {c.at ? new Date(c.at).toLocaleDateString() : '—'}</span>
             </div>
             {[
-              ['terms', 'Terms of use'],
+              ['terms', 'General wellness use'],
               ['processing', 'Health & food data processing'],
               ['medical', 'Medical disclaimer acknowledged'],
             ].map(([k, l]) => (
@@ -168,7 +168,7 @@ export default function Privacy() {
 
       <button className="card sm row pressable" style={{ border: 0, textAlign: 'left' }} onClick={() => setPolicy(true)}>
         <span className="list-ic"><FileText size={18} /></span>
-        <span className="grow small bold">Privacy policy & terms</span>
+        <span className="grow small bold">Privacy policy</span>
       </button>
       <button className="card sm row pressable" style={{ border: 0, textAlign: 'left' }} onClick={() => nav('/how-it-works')}>
         <span className="list-ic"><ShieldCheck size={18} /></span>
@@ -176,7 +176,7 @@ export default function Privacy() {
       </button>
 
       <Sheet open={policy} onClose={() => setPolicy(false)}>
-        <div className="title-sm">Privacy policy & terms</div>
+        <div className="title-sm">Privacy policy</div>
         <PolicyText />
       </Sheet>
 

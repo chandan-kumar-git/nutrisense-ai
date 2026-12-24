@@ -126,7 +126,7 @@ export default function Nutrients() {
         const foods = topFoodsFor(g.key, state.profile, { limit: 5 })
         return (
           <div key={g.key} className="card sm">
-            <button className="between" style={{ width: '100%', background: 'none', border: 0, padding: 0 }} onClick={() => setOpen(isOpen ? null : g.key)} aria-expanded={isOpen}>
+            <button className="between" style={{ width: '100%', background: 'none', border: 0, padding: '13px 0', margin: '-13px 0' }} onClick={() => setOpen(isOpen ? null : g.key)} aria-expanded={isOpen}>
               <span className="row" style={{ gap: 10 }}>
                 <span className="h3">{g.label}</span>
                 <span className="small muted semibold num">{g.pct}%</span>

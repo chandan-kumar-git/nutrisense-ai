@@ -3,8 +3,7 @@ Zaykly · IDP P020: food image classifier (transfer learning).
 
 Project : AI Nutrition Detection and Diet Suggestion using Deep Learning
 Mentor  : Dr. Vivek Sharma
-Team    : Garveet Singh, Vishwas Ahuja, Chandan Kumar, Reedima (CSE)
-          Prerna Singh, Mehak Kamboj (Law) · Kushagra Sharma (Management)
+Author  : Chandan Kumar
 
 What it does
   1. trains each candidate backbone (ImageNet weights, all layers fine-tuned)

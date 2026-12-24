@@ -2,7 +2,7 @@
 
 **IDP P020 · AI Nutrition Detection and Diet Suggestion using Deep Learning**
 Mentor: Dr. Vivek Sharma
-Team: Garveet Singh, Vishwas Ahuja, Chandan Kumar, Reedima (CSE) · Prerna Singh, Mehak Kamboj (Law) · Kushagra Sharma (Management)
+Author: Chandan Kumar
 
 This folder holds the data and modelling work behind the app: cleaning food logs, estimating requirements, predicting nutrient gaps and ranking meal suggestions. Everything here runs, and every number in `reports/` and `models/MODEL_CARD.md` is produced by the code.
 

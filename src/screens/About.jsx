@@ -1,14 +1,7 @@
-import { Code2, Scale, Presentation } from 'lucide-react'
 import { useState } from 'react'
 import { TopBar, FoodImg } from '../components/ui'
 import CREDITS from '../data/photoCredits.json'
 import { FOOD_BY_ID } from '../data/foods'
-
-const TEAM = [
-  { group: 'Computer Science · 4', role: 'Build it', Icon: Code2, people: ['Garveet Singh', 'Vishwas Ahuja', 'Chandan Kumar', 'Reedima'], body: 'Datasets, preprocessing, ML/DL models, recommendation engine, application, integration, testing and deployment.', bg: '#fff' },
-  { group: 'Law · 2', role: 'Protect it', Icon: Scale, people: ['Prerna Singh', 'Mehak Kamboj'], body: 'Privacy, consent, user rights, data protection, responsible AI, terms, disclaimers and the medical boundary.', bg: '#FFD84D' },
-  { group: 'Management · 1', role: 'Make it practical', Icon: Presentation, people: ['Kushagra Sharma'], body: 'Requirements, target users, feasibility, resources, risk, adoption, positioning and scalability.', bg: '#fff' },
-]
 
 const PHASES = ['Problem identification & research', 'Dataset & knowledge preparation', 'AI / model development', 'Recommendation engine', 'Application development', 'Testing, evaluation & presentation']
 
@@ -30,20 +23,9 @@ export default function About() {
         <b>The problem.</b> Nutrition needs vary, but diet advice is often generic. People log food yet still can’t tell whether their intake meets their needs. The gap isn’t calorie counting; it’s turning data into a decision.
       </div>
 
-      <div className="section-title">Accountability by design</div>
-      {TEAM.map((t) => (
-        <div key={t.role} className="card" style={{ background: t.bg, borderTop: '4px solid var(--ink)' }}>
-          <t.Icon size={22} />
-          <div className="tiny bold" style={{ color: t.bg === '#fff' ? '#2563eb' : 'var(--ink)', marginTop: 8, letterSpacing: '.04em' }}>{t.group.toUpperCase()} STUDENTS</div>
-          <div style={{ fontSize: 18, fontWeight: 800, marginTop: 2 }}>{t.role}</div>
-          <div className="small" style={{ marginTop: 4, lineHeight: 1.5 }}>{t.body}</div>
-          <div className="chips" style={{ marginTop: 10, gap: 6 }}>
-            {t.people.map((p) => (
-              <span key={p} className="chip soft" style={{ padding: '5px 10px', fontSize: 11 }}>{p}</span>
-            ))}
-          </div>
-        </div>
-      ))}
+      <div className="card small" style={{ lineHeight: 1.6 }}>
+        <b>Made by Chandan Kumar.</b> Design, data, model training, app and testing.
+      </div>
 
       <div className="section-title">Delivery plan</div>
       <div className="card">

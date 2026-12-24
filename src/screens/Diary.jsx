@@ -76,7 +76,7 @@ export default function Diary() {
         </div>
         <div className="between wide">
           <span className="bold">{filter === 'all' ? 'All meals' : SLOTS.find((s) => s.id === filter).label}</span>
-          <button className="chip" style={{ boxShadow: 'none', background: 'none', padding: 0 }} onClick={() => setSortKcal(!sortKcal)}>
+          <button className="chip" style={{ boxShadow: 'none', background: 'none', padding: '13px 0', margin: '-13px 0' }} onClick={() => setSortKcal(!sortKcal)}>
             <ArrowUpDown size={14} /> {sortKcal ? 'Most calorie' : 'By time'}
           </button>
         </div>

@@ -168,10 +168,6 @@ This pulls the latest code, runs the tests, builds the APK and the signed Amazon
 
 Light grey ground, white 28px cards, a lime calendar card, lime-to-leaf gradient bars over hatched tracks, huge hairline numerals ("256 KCAL") and a black floating scan button. Type is Urbanist, self-hosted. The food photos are free-licensed images from Wikimedia Commons, credited in the app.
 
-## Team
+## Author
 
-Interdisciplinary Design Project P020, mentor Dr. Vivek Sharma.
-
-| CSE | Law | Management |
-|---|---|---|
-| Garveet Singh, Vishwas Ahuja, Chandan Kumar, Reedima | Prerna Singh, Mehak Kamboj | Kushagra Sharma |
+Chandan Kumar. Made as Interdisciplinary Design Project P020, mentor Dr. Vivek Sharma.

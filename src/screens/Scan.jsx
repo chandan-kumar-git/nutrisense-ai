@@ -65,6 +65,28 @@ export default function Scan() {
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The video element only exists once `live` has been drawn.
+  useEffect(() => {
+    if (live && videoRef.current) videoRef.current.srcObject = streamRef.current
+  }, [live])
+
+  // Let go of the camera while the app is in the background or the device sleeps, and take it back afterwards.
+  const waiting = useRef(true)
+  waiting.current = phase === 'idle' && !photo
+  useEffect(() => {
+    let id
+    const onChange = () => {
+      clearTimeout(id)
+      if (document.hidden) stopCamera()
+      else id = setTimeout(() => waiting.current && startCamera(), 400) // a chosen photo arrives first
+    }
+    document.addEventListener('visibilitychange', onChange)
+    return () => {
+      clearTimeout(id)
+      document.removeEventListener('visibilitychange', onChange)
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   // In barcode mode the camera is watched continuously; no shutter needed.
   useEffect(() => {
     if (mode !== 'barcode' || !live || phase !== 'idle') return
@@ -82,20 +104,22 @@ export default function Scan() {
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
-      if (!alive.current) {
+      if (!alive.current || document.hidden || streamRef.current) {
         stream.getTracks().forEach((t) => t.stop())
         return
       }
       streamRef.current = stream
+      stream.getVideoTracks()[0].onended = () => {
+        if (streamRef.current !== stream) return
+        stopCamera()
+        setCamMsg('The camera was stopped, maybe by another app. Open the scanner again, or choose a photo.')
+      }
       const can = stream.getVideoTracks()[0].getCapabilities?.() || {}
       setTorch(!!can.torch)
       setFixedFocus(!!can.focusMode && !can.focusMode.includes('continuous') && !can.focusMode.includes('single-shot'))
       setLive(true)
       setPhoto(null)
       setCamMsg('')
-      requestAnimationFrame(() => {
-        if (videoRef.current) videoRef.current.srcObject = stream
-      })
     } catch (e) {
       setCamMsg(e.name === 'NotAllowedError' ? 'Camera permission is off. Allow it, or choose a photo from your library.' : 'No camera found. Choose a photo from your library.')
     }
